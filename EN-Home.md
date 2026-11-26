@@ -22,7 +22,8 @@
 - **Automatic 404 flood ban** (adds the IP to the blocklist with note `404`)
 - Rate limiting (token bucket, per site + client IP)
 - HTTP response cache honoring backend headers
-- HTTP/2 and HTTP/3 (QUIC)
+- HTTP/2 and HTTP/3 (QUIC), HTTP/2 can be disabled per site
+- HSTS, gzip compression, request body limits and custom response headers per site/template
 - Multi-tenancy + RBAC (superadmin, tenant_admin, editor, viewer)
 - GUI in German and English (switch under Settings → Language & interface)
 - Access logs (JSONL + combined log) and audit log

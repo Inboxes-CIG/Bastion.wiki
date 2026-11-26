@@ -118,7 +118,7 @@ Upstream-Ziele werden beim Speichern **und** beim Request geprüft, um Server-si
 
 ## HTTP/2 und HTTP/3
 
-- **HTTP/2** ist über TLS immer aktiv.
+- **HTTP/2** ist pro Site/Template über `http2_enabled` steuerbar (Default: an). Die Aushandlung erfolgt beim TLS-Handshake per ALPN; Änderungen greifen für **neue** Verbindungen (SNI-Cache max. 10 s). Bei `off` wird HTTP/1.1 ausgehandelt.
 - **HTTP/3** wird beworben, wenn `http3_enabled` (Location/Site/Template) oder global `server.http3` aktiv ist:
 
 ```
@@ -152,19 +152,24 @@ Zeitraum wählbar: **letzte 24 Stunden**, **letzte 7 Tage**, **letzte 30 Tage** 
 - **Location deaktivieren** → Fallback auf die Site-Konfiguration.
 - Nach Änderungen an Site oder Locations den Cache im Site-Detail manuell leeren, falls nötig (Location-Änderungen tun das automatisch).
 
-## Aktueller Stand: nicht erzwungene Optionen (v1.0.6)
+## Response-Optionen (wirksam)
 
-Diese Felder sind im Modell und in der GUI vorhanden, werden aber derzeit **nicht** im Request-Pfad angewendet:
+Diese Optionen werden im Request-Pfad angewendet und von **Site → Template** geerbt (Site-Override gewinnt; `null` = erben):
 
-| Option | Tatsächliches Verhalten |
+| Option | Wirkung |
 |---|---|
-| `hsts_enabled` / `hsts_max_age` | Kein `Strict-Transport-Security`-Header |
-| `compression_enabled` | Keine automatische Kompression; nur was der Upstream liefert |
-| `max_body_size_mb` | Keine Begrenzung der Request-Größe |
-| `custom_headers` | Werden nicht gesetzt |
-| `http2_enabled` | HTTP/2 ist immer aktiv; Schalter ohne Wirkung |
-| `websocket_enabled` | Upgrades funktionieren unabhängig vom Schalter |
+| `hsts_enabled` / `hsts_max_age` | `Strict-Transport-Security: max-age=…` auf HTTPS-Antworten (Default: aus; `max-age <= 0` → 1 Jahr) |
+| `compression_enabled` | gzip für geeignete Antworten (Text/JSON/XML/SVG/JS; nicht bei Bildern, Range, SSE, 204/304/101, `no-transform` oder bereits kodiert); `Vary: Accept-Encoding`, ETag wird weak |
+| `max_body_size_mb` | Request-Body-Limit; Überschreitung → `413` (auch bei chunked) |
+| `custom_headers` | Eigene Response-Header als JSON-Objekt, z. B. `{"X-Robots-Tag":"noindex"}`; Site-`null` erbt, `{}` = keine; geschützte Header (u. a. `Content-Length`, `Content-Encoding`, `Connection`, `Upgrade`) werden abgelehnt |
+| `http2_enabled` | HTTP/2 per ALPN (Default: an); `off` → HTTP/1.1 für neue TLS-Verbindungen |
+| `websocket_enabled` | `Upgrade: websocket` erlauben (Default: an); `off` → `403`. WebSockets laufen über HTTP/1.1 (kein RFC-8441-Extended-CONNECT) |
 
-**Wirksam sind:** Upstream, Domains, Locations, Templates/Vererbung, Enabled, Auth, Cache, Rate Limit, GeoIP, HTTP/3 und Force HTTPS.
+- Änderungen an `http2_enabled` greifen für **neue** Verbindungen (SNI-Cache max. 10 s); bestehende Verbindungen behalten ihr Protokoll.
+- HSTS wird nur über HTTPS gesetzt; HTTP-Redirects erhalten keinen HSTS-Header.
+- Kompression und Response-Cache sind kompatibel: der Cache speichert die Variante passend zum `Accept-Encoding`.
+- In der GUI: **Site → Erweitert** bzw. Template-Dialog. Per API sind die Felder Teil des Site-/Template-Payloads (`custom_headers` als JSON-Objekt).
+
+**Wirksam sind außerdem:** Upstream, Domains, Locations, Templates/Vererbung, Enabled, Auth, Cache, Rate Limit, GeoIP, HTTP/3 und Force HTTPS.
 
 Weiter: [Zertifikate](https://github.com/Inboxes-CIG/Bastion/wiki/DE-Zertifikate)

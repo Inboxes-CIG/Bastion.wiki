@@ -118,7 +118,7 @@ Upstream targets are checked both on save and at request time to prevent server-
 
 ## HTTP/2 and HTTP/3
 
-- **HTTP/2** is always active over TLS.
+- **HTTP/2** is configurable per site/template via `http2_enabled` (default: on). Negotiation happens during the TLS handshake via ALPN; changes apply to **new** connections (SNI cache max. 10 s). When off, HTTP/1.1 is negotiated.
 - **HTTP/3** is advertised when `http3_enabled` (location/site/template) or global `server.http3` is enabled:
 
 ```
@@ -152,19 +152,24 @@ Ranges: **last 24 hours**, **last 7 days**, **last 30 days** and **all time** (f
 - **Disable location** → fall back to the site configuration.
 - Clear the site cache manually after site changes; location changes clear it automatically.
 
-## Known limitations (v1.0.6)
+## Response options (effective)
 
-These fields exist in the model and UI but are **not** applied in the request path yet:
+These options are applied in the request path and inherited from **site → template** (site override wins; `null` = inherit):
 
-| Option | Actual behavior |
+| Option | Effect |
 |---|---|
-| `hsts_enabled` / `hsts_max_age` | No `Strict-Transport-Security` header |
-| `compression_enabled` | No automatic compression; only what the upstream sends |
-| `max_body_size_mb` | No request body limit |
-| `custom_headers` | Not applied |
-| `http2_enabled` | HTTP/2 is always active; switch has no effect |
-| `websocket_enabled` | Upgrades work regardless of the switch |
+| `hsts_enabled` / `hsts_max_age` | `Strict-Transport-Security: max-age=…` on HTTPS responses (default: off; `max-age <= 0` → 1 year) |
+| `compression_enabled` | gzip for eligible responses (text/JSON/XML/SVG/JS; not for images, ranges, SSE, 204/304/101, `no-transform` or already encoded bodies); adds `Vary: Accept-Encoding`, weakens ETags |
+| `max_body_size_mb` | Request body limit; exceeding it → `413` (including chunked bodies) |
+| `custom_headers` | Custom response headers as a JSON object, e.g. `{"X-Robots-Tag":"noindex"}`; site `null` inherits, `{}` = none; protected headers (including `Content-Length`, `Content-Encoding`, `Connection`, `Upgrade`) are rejected |
+| `http2_enabled` | HTTP/2 via ALPN (default: on); `off` → HTTP/1.1 for new TLS connections |
+| `websocket_enabled` | Allow `Upgrade: websocket` (default: on); `off` → `403`. WebSockets use HTTP/1.1 (no RFC 8441 extended CONNECT) |
 
-**Effective:** upstream, domains, locations, templates/inheritance, enabled, auth, cache, rate limit, GeoIP, HTTP/3 and Force HTTPS.
+- `http2_enabled` changes apply to **new** connections (SNI cache max. 10 s); established connections keep their protocol.
+- HSTS is only emitted over HTTPS; HTTP redirects do not carry the header.
+- Compression works with the response cache: the cache stores the variant matching `Accept-Encoding`.
+- In the GUI: **Site → Advanced** or the template dialog. In the API these fields are part of the site/template payload (`custom_headers` as a JSON object).
+
+**Also effective:** upstream, domains, locations, templates/inheritance, enabled, auth, cache, rate limit, GeoIP, HTTP/3 and Force HTTPS.
 
 Next: [Certificates](https://github.com/Inboxes-CIG/Bastion/wiki/EN-Certificates)

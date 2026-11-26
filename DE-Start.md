@@ -20,7 +20,8 @@
 - Optionales TOTP-MFA für die GUI (Authenticator-Apps)
 - Rate Limiting (Token-Bucket, pro Site + Client-IP)
 - HTTP-Response-Cache mit Backend-Header-Unterstützung
-- HTTP/2 und HTTP/3 (QUIC)
+- HTTP/2 und HTTP/3 (QUIC), HTTP/2 pro Site abschaltbar
+- HSTS, gzip-Kompression, Request-Body-Limits und eigene Response-Header pro Site/Template
 - Multi-Tenancy + RBAC (superadmin, tenant_admin, editor, viewer)
 - GUI auf Deutsch und Englisch (umschaltbar unter Settings → Sprache & Oberfläche)
 - Zugriffslogs (JSONL + Combined Log) und Audit-Log

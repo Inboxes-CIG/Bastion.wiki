@@ -131,6 +131,21 @@ Write endpoints are restricted to `superadmin` and `tenant_admin` where noted.
 | PUT | `/sites/:id` | superadmin, tenant_admin |
 | DELETE | `/sites/:id` | superadmin, tenant_admin |
 
+### Site/template options
+
+These fields are optional in the site and template payload (`null` = inherit):
+
+| Field | Meaning |
+|---|---|
+| `hsts_enabled`, `hsts_max_age` | HSTS header (HTTPS only) |
+| `compression_enabled` | gzip compression |
+| `max_body_size_mb` | Request body limit (`413`) |
+| `custom_headers` | JSON object with response headers; protected headers are rejected |
+| `http2_enabled` | HTTP/2 via ALPN |
+| `websocket_enabled` | Allow WebSocket upgrades |
+
+`custom_headers` is stored and returned as an object, e.g. `{"X-Robots-Tag":"noindex"}`. A site value of `null` inherits from the template; `{}` means "no headers".
+
 ### Locations
 
 | Method | Path | Role |

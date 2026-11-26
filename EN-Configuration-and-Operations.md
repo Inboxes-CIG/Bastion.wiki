@@ -175,9 +175,8 @@ The database is migrated automatically on startup (`AutoMigrate`).
 - Firewall: only 80/443 (TCP) and 443/UDP (HTTP/3)
 - Behind a CDN/proxy: only trust `X-Forwarded-For` from trusted sources (Bastion trusts the header)
 
-## Known limitations (v1.0.6)
+## Other limitations
 
-- Some GUI options are not enforced yet: HSTS, compression, max body size, custom headers, HTTP/2 and WebSocket switches. Details: [Sites & templates](https://github.com/Inboxes-CIG/Bastion/wiki/EN-Sites-and-Templates).
 - Access tokens (15 min) simply expire and cannot be individually revoked until then; refresh tokens are rotated and blacklisted server-side.
 - Cache is not persistent across restarts.
 - No automatic cache invalidation when deleting/changing a site (locations do clear the cache).

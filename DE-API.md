@@ -131,6 +131,21 @@ Schreibende Endpunkte sind auf `superadmin` und `tenant_admin` beschränkt, sofe
 | PUT | `/sites/:id` | superadmin, tenant_admin |
 | DELETE | `/sites/:id` | superadmin, tenant_admin |
 
+### Site-/Template-Optionen
+
+Diese Felder sind im Site- und Template-Payload optional (`null` = erben):
+
+| Feld | Bedeutung |
+|---|---|
+| `hsts_enabled`, `hsts_max_age` | HSTS-Header (nur HTTPS) |
+| `compression_enabled` | gzip-Kompression |
+| `max_body_size_mb` | Request-Body-Limit (`413`) |
+| `custom_headers` | JSON-Objekt mit Response-Headern; geschützte Header werden abgelehnt |
+| `http2_enabled` | HTTP/2 per ALPN |
+| `websocket_enabled` | WebSocket-Upgrades erlauben |
+
+`custom_headers` wird als Objekt gespeichert und geliefert, z. B. `{"X-Robots-Tag":"noindex"}`. Ein Site-Wert `null` erbt vom Template; `{}` bedeutet „keine Header“.
+
 ### Locations
 
 | Methode | Pfad | Rolle |
