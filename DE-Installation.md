@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | s
 |---|---|
 | `--hostname <fqdn>` | Admin-Hostname (GUI + selbstsigniertes Zertifikat). Wird sonst interaktiv abgefragt; ohne Terminal wird `hostname -f` verwendet. |
 | `--admin-email <email>` | E-Mail des ersten Superadmins. Wird sonst interaktiv abgefragt; Default ist `admin@<hostname>` bzw. `admin@bastion.local`. |
-| `--admin-password <pass>` | Optionales Passwort. Leer/nicht gesetzt → das Passwort wird generiert und im Journal ausgegeben. |
+| `--admin-password <pass>` | Optionales Passwort. Leer/nicht gesetzt → das Passwort wird generiert und im Journal ausgegeben. Ein hier/manuell gesetztes Passwort wird **nicht** geloggt. |
 
 Die Optionen können auch als `BASTION_HOSTNAME`, `BASTION_ADMIN_EMAIL` und `BASTION_ADMIN_PASSWORD` gesetzt werden.
 
@@ -53,7 +53,10 @@ sudo ./install.sh
 - Verschiebt die CrowdSec-LAPI auf `127.0.0.1:8081`, startet CrowdSec neu und prüft, dass Port **8080** für Bastion frei ist
 - Legt den Bouncer `bastion-bouncer` an
 - Installiert `/usr/local/bin/bastion-geoip-update.sh` und einen monatlichen Cronjob (`0 3 1 * *`)
-- Fragt Hostname und initialen Admin ab (oder nutzt die Optionen) und legt den Superadmin beim ersten Start an
+- Fragt **alle Eingaben am Anfang** ab (Hostname, Admin-E-Mail, Passwort – bevor Pakete installiert werden) und legt den Superadmin beim ersten Start an
+- Entfernt `/etc/bastion/initial-admin` nach dem ersten Start, damit kein Klartext-Passwort liegen bleibt
+- Gibt am Ende eine **Zusammenfassung** aus (Admin, URLs, Dienststatus, Pfade)
+- Bei einer bestehenden Installation (`/etc/bastion/config.yaml` vorhanden) werden **keine Fragen** gestellt; Konfiguration und Admin bleiben unverändert
 
 ## Erster Login
 
@@ -67,7 +70,8 @@ journalctl -u bastion | grep -A4 'INITIAL SUPERADMIN'
 - GUI: `https://<hostname>/` oder `https://<server-ip>/` (selbstsigniertes Zertifikat akzeptieren)
 - Das Passwort wird beim ersten Start generiert und im Journal ausgegeben, sofern keines übergeben wurde
 - Beim ersten Login erscheint ein **Pflichtdialog**, der die Passwortänderung erzwingt (`must_change_password`)
-- Der Installer fragt Hostname, Admin-E-Mail und Passwort im Terminal ab; ohne Terminal (oder bei `--hostname`/`--admin-*`) werden Standardwerte verwendet. `curl … | sudo bash` funktioniert interaktiv (kein doppeltes sudo, keine hängenden Abfragen)
+- Wird das Passwort **händisch** eingegeben (Abfrage oder `--admin-password`), wird es zur Sicherheit **zweimal abgefragt** und **nicht ins Journal geschrieben**. Nur automatisch generierte Passwörter erscheinen einmalig im Journal (`journalctl -u bastion | grep -A4 INITIAL`)
+- Der Installer fragt Hostname, Admin-E-Mail und Passwort gesammelt **vor** der Paketinstallation ab und zeigt am Ende eine Zusammenfassung; ohne Terminal (oder bei `--hostname`/`--admin-*`) werden Standardwerte verwendet. `curl … | sudo bash` funktioniert interaktiv (kein doppeltes sudo, keine hängenden Abfragen)
 - Private/interne Upstreams: Die Upstream-Allowlist ist ab Werk leer – pro Tenant unter **Tenants → Upstream-Allowliste** eintragen (z. B. `10.0.0.0/8`)
 
 ## Upgrade

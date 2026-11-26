@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | s
 |---|---|
 | `--hostname <fqdn>` | Admin hostname (GUI + self-signed certificate). Asked interactively if omitted; without a terminal `hostname -f` is used. |
 | `--admin-email <email>` | Email of the first superadmin. Asked interactively if omitted; defaults to `admin@<hostname>` or `admin@bastion.local`. |
-| `--admin-password <pass>` | Optional password. If omitted, a password is generated and printed to the journal. |
+| `--admin-password <pass>` | Optional password. If omitted, a password is generated and printed to the journal. A password supplied this way/manually is **never** logged. |
 
 The options can also be set via `BASTION_HOSTNAME`, `BASTION_ADMIN_EMAIL` and `BASTION_ADMIN_PASSWORD`.
 
@@ -53,7 +53,10 @@ sudo ./install.sh
 - Moves the CrowdSec LAPI to `127.0.0.1:8081`, restarts CrowdSec and verifies that port **8080** is free for Bastion
 - Creates the `bastion-bouncer`
 - Installs `/usr/local/bin/bastion-geoip-update.sh` and a monthly cron job (`0 3 1 * *`)
-- Asks for hostname and initial admin (or uses the options) and creates the superadmin on first start
+- Asks for **all inputs up front** (hostname, admin email, password – before any packages are installed) and creates the superadmin on first start
+- Removes `/etc/bastion/initial-admin` after the first start so no plaintext password is left behind
+- Prints a **summary** at the end (admin, URLs, service status, paths)
+- On an existing installation (`/etc/bastion/config.yaml` present) it asks **no questions**; configuration and admin stay unchanged
 
 ## First login
 
@@ -67,7 +70,8 @@ journalctl -u bastion | grep -A4 'INITIAL SUPERADMIN'
 - GUI: `https://<hostname>/` or `https://<server-ip>/` (accept the self-signed certificate)
 - The password is generated on first start and printed to the journal if none was supplied
 - The first login shows a **mandatory dialog** that forces a password change (`must_change_password`)
-- The installer asks for hostname, admin email and password on the terminal; without a terminal (or with `--hostname`/`--admin-*`) defaults are used. `curl … | sudo bash` works interactively (no nested sudo, no hanging prompts)
+- If the password is entered **manually** (prompt or `--admin-password`), it is asked **twice** and is **never written to the journal**. Only auto-generated passwords are logged once (`journalctl -u bastion | grep -A4 INITIAL`)
+- The installer asks for hostname, admin email and password up front, **before** packages are installed, and prints a summary at the end; without a terminal (or with `--hostname`/`--admin-*`) defaults are used. `curl … | sudo bash` works interactively (no nested sudo, no hanging prompts)
 - Private/internal upstreams: the upstream allowlist is empty by default – add entries per tenant under **Tenants → upstream allowlist** (e.g. `10.0.0.0/8`)
 
 ## Upgrade
