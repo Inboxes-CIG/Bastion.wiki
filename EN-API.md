@@ -1,5 +1,14 @@
 # API reference
 
+![API keys and IP allowlist.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/17-settings-api.png)
+
+*API keys and IP allowlist.*
+
+![Creating a new API key.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/18-settings-api-new-key.png)
+
+*Creating a new API key.*
+
+
 Base URLs:
 
 - Default: `http://127.0.0.1:8080/api/v1` – the API binds to **loopback only** out of the box (`server.api_addr` in `/etc/bastion/config.yaml`, empty = `127.0.0.1:8080`)

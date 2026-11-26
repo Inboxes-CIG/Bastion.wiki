@@ -1,5 +1,10 @@
 # First steps
 
+![The dashboard after the first login.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/02-dashboard.png)
+
+*The dashboard after the first login.*
+
+
 This page takes you from a fresh install to the first protected site.
 
 ## 1. Prepare DNS

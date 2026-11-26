@@ -1,5 +1,10 @@
 # Zugriff & MFA
 
+![Globale Allowlist und Blocklist.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/12-ip-lists.png)
+
+*Globale Allowlist und Blocklist.*
+
+
 Bastion prüft mehrere Schutzschichten in fester Reihenfolge.
 
 ## Prüfreihenfolge

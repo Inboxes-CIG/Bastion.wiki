@@ -1,5 +1,14 @@
 # Sites & Templates
 
+![Site-Liste mit Template, Upstream und Status.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/03-sites.png)
+
+*Site-Liste mit Template, Upstream und Status.*
+
+![Templates für wiederverwendbare Site-Einstellungen.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/09-templates.png)
+
+*Templates für wiederverwendbare Site-Einstellungen.*
+
+
 Eine **Site** verbindet eine oder mehrere Domains mit einem Upstream. **Templates** enthalten wiederverwendbare Standardwerte; jede Site kann einzelne Werte überschreiben oder erben. **Locations** überschreiben die Site-Konfiguration zusätzlich für einen Pfad-Prefix.
 
 ## Site-Felder
@@ -103,7 +112,7 @@ Upstream-Ziele werden beim Speichern **und** beim Request geprüft, um Server-si
 - **Ausnahmen:** die Tenant-Liste `allowed_upstream_hosts` (GUI → Tenants; primäre Pflegestelle), optional `security.upstream.allowed_hosts` (global) oder `security.upstream.allow_private: true`.
 - Beim Anlegen/Bearbeiten: `400` mit `upstream: …`; im Betrieb wird bei jedem Request erneut geprüft (Hostname-Auflösung mit kurzem Cache) und bei Verstoß `502` mit `block_reason=ssrf` geliefert.
 
-> **Beispiel:** Ein Backend im Netz `10.10.20.0/24` funktioniert nur, wenn dieses CIDR in `security.upstream.allowed_hosts` (oder in der Tenant-Allowlist) steht.
+> **Beispiel:** Ein Backend im Netz `10.0.0.0/8` funktioniert nur, wenn dieses CIDR in `security.upstream.allowed_hosts` (oder in der Tenant-Allowlist) steht.
 
 > **HTTPS-Upstream mit selbstsigniertem Zertifikat:** Setze `upstream_insecure_skip_verify` (Site/Location/Template) auf `true`. Damit wird die Zertifikatsprüfung zum Backend deaktiviert. Nur verwenden, wenn der Upstream vertrauenswürdig und das Zertifikat nicht anders lösbar ist.
 

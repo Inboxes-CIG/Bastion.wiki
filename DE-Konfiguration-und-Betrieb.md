@@ -1,5 +1,10 @@
 # Konfiguration & Betrieb
 
+![Einstellungen: Konto, Sprache und MFA.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/16-settings-general.png)
+
+*Einstellungen: Konto, Sprache und MFA.*
+
+
 ## config.yaml
 
 Pfad: `/etc/bastion/config.yaml` (root:`bastion`, 0640)

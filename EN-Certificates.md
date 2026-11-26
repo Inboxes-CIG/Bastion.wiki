@@ -1,5 +1,14 @@
 # Certificates
 
+![Certificate management with manual and issued certificates.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/10-certificates.png)
+
+*Certificate management with manual and issued certificates.*
+
+![TLS and certificate settings of a site.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/06-site-tls.png)
+
+*TLS and certificate settings of a site.*
+
+
 Bastion obtains TLS certificates via **Let's Encrypt (HTTP-01)**, **manual upload**, or a self-signed bootstrap certificate for the admin UI.
 
 ## Let's Encrypt (HTTP-01)

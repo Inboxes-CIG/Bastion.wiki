@@ -1,5 +1,14 @@
 # Zertifikate
 
+![Zertifikatsverwaltung mit manuellen und automatisch ausgestellten Zertifikaten.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/10-certificates.png)
+
+*Zertifikatsverwaltung mit manuellen und automatisch ausgestellten Zertifikaten.*
+
+![TLS- und Zertifikatseinstellungen einer Site.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/06-site-tls.png)
+
+*TLS- und Zertifikatseinstellungen einer Site.*
+
+
 Bastion bezieht TLS-Zertifikate über **Let's Encrypt (HTTP-01)**, per **manueller Upload** oder als selbstsigniertes Bootstrap-Zertifikat für die Admin-Oberfläche.
 
 ## Let's Encrypt (HTTP-01)

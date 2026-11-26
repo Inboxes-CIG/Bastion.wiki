@@ -1,5 +1,18 @@
 # Logs, audit & dashboard
 
+![Per-site statistics.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/07-statistics.png)
+
+*Per-site statistics.*
+
+![Access logs with filters.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/08-logs.png)
+
+*Access logs with filters.*
+
+![Audit log.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/13-audit.png)
+
+*Audit log.*
+
+
 ## Access logs
 
 Bastion writes two formats:

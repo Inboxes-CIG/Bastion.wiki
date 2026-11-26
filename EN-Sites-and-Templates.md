@@ -1,5 +1,14 @@
 # Sites & templates
 
+![Site list with template, upstream and status.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/03-sites.png)
+
+*Site list with template, upstream and status.*
+
+![Templates for reusable site settings.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/09-templates.png)
+
+*Templates for reusable site settings.*
+
+
 A **site** connects one or more domains to an upstream. **Templates** hold reusable defaults; each site can override or inherit individual values. **Locations** override the site configuration for a path prefix.
 
 ## Site fields
@@ -103,7 +112,7 @@ Upstream targets are checked both on save and at request time to prevent server-
 - **Exceptions:** the tenant list `allowed_upstream_hosts` (GUI → Tenants; primary place), optionally the global `security.upstream.allowed_hosts`, or `security.upstream.allow_private: true`.
 - On create/update: `400` with `upstream: …`; at runtime every request re-checks the target (DNS re-resolution with a short cache) and answers `502` with `block_reason=ssrf` on violations.
 
-> **Example:** a backend in the `10.10.20.0/24` network only works if that CIDR is in `security.upstream.allowed_hosts` (or the tenant allowlist).
+> **Example:** a backend in the `10.0.0.0/8` network only works if that CIDR is in `security.upstream.allowed_hosts` (or the tenant allowlist).
 
 > **HTTPS upstream with a self-signed certificate:** set `upstream_insecure_skip_verify` (site/location/template) to `true`. This disables certificate verification towards the backend. Only use it when the upstream is trusted and the certificate cannot be fixed otherwise.
 

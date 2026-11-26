@@ -1,5 +1,10 @@
 # Overview & getting started
 
+![The dashboard with traffic, blocking and system overview.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/02-dashboard.png)
+
+*The dashboard with traffic, blocking and system overview.*
+
+
 **Bastion** is a self-hosted reverse proxy and security control panel. A single Go binary contains the proxy, the API and the embedded web UI; PostgreSQL stores configuration and audit data.
 
 ## Features

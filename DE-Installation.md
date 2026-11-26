@@ -1,5 +1,10 @@
 # Installation & Upgrade
 
+![Der erste Login nach der Installation.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/de/01-login.png)
+
+*Der erste Login nach der Installation.*
+
+
 ## Voraussetzungen
 
 - Linux amd64 oder arm64 (getestet auf Debian/Ubuntu)
@@ -52,9 +57,11 @@ sudo ./install.sh
 - Installiert und aktiviert `bastion.service`
 - Verschiebt die CrowdSec-LAPI auf `127.0.0.1:8081`, startet CrowdSec neu und prüft, dass Port **8080** für Bastion frei ist
 - Legt den Bouncer `bastion-bouncer` an
-- Installiert `/usr/local/bin/bastion-geoip-update.sh` und einen monatlichen Cronjob (`0 3 1 * *`)
+- Installiert `cron` und `/usr/local/bin/bastion-geoip-update.sh` sowie einen monatlichen Cronjob (`0 3 1 * *`); der Job wird auch auf Systemen ohne bestehende Crontab angelegt
 - Fragt **alle Eingaben am Anfang** ab (Hostname, Admin-E-Mail, Passwort – bevor Pakete installiert werden) und legt den Superadmin beim ersten Start an
 - Entfernt `/etc/bastion/initial-admin` nach dem ersten Start, damit kein Klartext-Passwort liegen bleibt
+- Macht `/etc/crowdsec/config.yaml` und `local_api_credentials.yaml` für den Dienstbenutzer `bastion` lesbar (`640 root:bastion`), damit Alerts und Ban-Verwaltung funktionieren
+- Stoppt einen laufenden Bastion-Dienst kurz vor dem Binary-Austausch und startet ihn anschließend automatisch wieder
 - Gibt am Ende eine **Zusammenfassung** aus (Admin, URLs, Dienststatus, Pfade)
 - Bei einer bestehenden Installation (`/etc/bastion/config.yaml` vorhanden) werden **keine Fragen** gestellt; Konfiguration und Admin bleiben unverändert
 
@@ -76,7 +83,7 @@ journalctl -u bastion | grep -A4 'INITIAL SUPERADMIN'
 
 ## Upgrade
 
-Der Installer ist idempotent: Er ersetzt das Binary und behält Konfiguration, Daten und Datenbank.
+Der Installer ist idempotent: Er ersetzt das Binary und behält Konfiguration, Daten und Datenbank. Ein laufender Dienst wird während des Austauschs kurz gestoppt und danach automatisch wieder gestartet.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | sudo bash

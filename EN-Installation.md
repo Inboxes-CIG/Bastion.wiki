@@ -1,5 +1,10 @@
 # Installation & upgrade
 
+![The first login after installation.](https://raw.githubusercontent.com/wiki/Inboxes-CIG/Bastion/images/en/01-login.png)
+
+*The first login after installation.*
+
+
 ## Requirements
 
 - Linux amd64 or arm64 (tested on Debian/Ubuntu)
@@ -52,9 +57,11 @@ sudo ./install.sh
 - Installs and enables `bastion.service`
 - Moves the CrowdSec LAPI to `127.0.0.1:8081`, restarts CrowdSec and verifies that port **8080** is free for Bastion
 - Creates the `bastion-bouncer`
-- Installs `/usr/local/bin/bastion-geoip-update.sh` and a monthly cron job (`0 3 1 * *`)
+- Installs `cron`, `/usr/local/bin/bastion-geoip-update.sh` and a monthly cron job (`0 3 1 * *`); the job is also created on systems without an existing crontab
 - Asks for **all inputs up front** (hostname, admin email, password – before any packages are installed) and creates the superadmin on first start
 - Removes `/etc/bastion/initial-admin` after the first start so no plaintext password is left behind
+- Makes `/etc/crowdsec/config.yaml` and `local_api_credentials.yaml` readable by the `bastion` service user (`640 root:bastion`) so alerts and ban management work
+- Stops a running Bastion service briefly before replacing the binary and starts it again afterwards
 - Prints a **summary** at the end (admin, URLs, service status, paths)
 - On an existing installation (`/etc/bastion/config.yaml` present) it asks **no questions**; configuration and admin stay unchanged
 
@@ -76,7 +83,7 @@ journalctl -u bastion | grep -A4 'INITIAL SUPERADMIN'
 
 ## Upgrade
 
-The installer is idempotent: it replaces the binary and keeps configuration, data and the database.
+The installer is idempotent: it replaces the binary and keeps configuration, data and the database. A running service is stopped briefly during the replacement and started again automatically.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | sudo bash
