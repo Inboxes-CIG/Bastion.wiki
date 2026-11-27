@@ -140,6 +140,9 @@ These fields are optional in the site and template payload (`null` = inherit):
 | `hsts_enabled`, `hsts_max_age` | HSTS header (HTTPS only) |
 | `compression_enabled` | gzip compression |
 | `max_body_size_mb` | Request body limit (`413`) |
+| `cache_enabled`, `cache_ttl`, `cache_max_object_kb` | Response cache |
+| `cache_force` | Ignore upstream cache rules (fixed TTL) |
+| `cache_allow_cookie` | Cache requests with cookies (default: off) |
 | `custom_headers` | JSON object with response headers; protected headers are rejected |
 | `http2_enabled` | HTTP/2 via ALPN |
 | `websocket_enabled` | Allow WebSocket upgrades |

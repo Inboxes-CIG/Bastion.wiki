@@ -140,6 +140,9 @@ Diese Felder sind im Site- und Template-Payload optional (`null` = erben):
 | `hsts_enabled`, `hsts_max_age` | HSTS-Header (nur HTTPS) |
 | `compression_enabled` | gzip-Kompression |
 | `max_body_size_mb` | Request-Body-Limit (`413`) |
+| `cache_enabled`, `cache_ttl`, `cache_max_object_kb` | Response-Cache |
+| `cache_force` | Upstream-Cache-Regeln ignorieren (feste TTL) |
+| `cache_allow_cookie` | Requests mit Cookie cachen (Default: aus) |
 | `custom_headers` | JSON-Objekt mit Response-Headern; geschützte Header werden abgelehnt |
 | `http2_enabled` | HTTP/2 per ALPN |
 | `websocket_enabled` | WebSocket-Upgrades erlauben |
