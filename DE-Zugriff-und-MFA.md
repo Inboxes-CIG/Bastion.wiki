@@ -98,7 +98,9 @@ security:
 
 - 50 × 404 innerhalb von 10 Minuten → Ban.
 - Nach Ablauf der Sperrzeit entfernt Bastion den Eintrag automatisch (Reload alle 60 s); erst dann kann dieselbe IP wieder Traffic sehen.
-- **Nicht gezählt:** Admin-Requests, globale Allowlist-IPs, Status ≠ 404.
+- **Nicht gezählt:** authentifizierte API-Requests (`Authorization`), globale Allowlist-IPs, statische Assets, Status ≠ 404.
+- **Admin-/API-404s ohne Authorization zählen mit** (Scanner/Probes); unbekannte `/api/*`-Pfade liefern dafür `404`.
+- Ein aktiver Auto-Ban sperrt auch den Admin-Host. Dafür wird die **echte Peer-IP** verwendet; eingehende `X-Forwarded-For`/`X-Real-IP` führen beim Admin-AutoBan bewusst zu keiner Zählung (Spoofing-Schutz).
 - Der Ban wird im **Audit-Log** als `auto_ban` festgehalten.
 - Nach dem Ban wird die IP-Liste sofort neu geladen; weitere Requests werden blockiert.
 

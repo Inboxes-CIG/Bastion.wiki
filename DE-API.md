@@ -283,6 +283,8 @@ Payload:
 
 `/logs` paginiert mit `offset`/`limit` (neueste zuerst); `reason` filtert `block_reason` als Teilstring. Die Gesamtzahl der Treffer steht im Response-Header `X-Total-Count`.
 
+Unbekannte `/api`- und `/api/*`-Pfade liefern `404 {"error":"not found"}`. Das Audit-Log erfasst nur authentifizierte, gematchte API-Routen; unauthentifizierte Probes erscheinen nicht als `create`.
+
 `/logs`, `/stats` und `/audit` sind **tenant-scope**: Nicht-Superadmins sehen nur Einträge und Zahlen der Sites ihres Tenants; `/logs?file=…` (Tagesdateien) und System-Kennzahlen sind Superadmin-only.
 
 ## Sicherheits-Header & CORS

@@ -76,7 +76,7 @@ Das Audit-Log liegt in PostgreSQL (`audit_logs`) und wird in der GUI unter **Aud
 
 Erfasst werden:
 
-- Alle schreibenden API-Requests (`POST`, `PUT`, `PATCH`, `DELETE`) mit Aktion `create`/`update`/`delete`
+- Alle schreibenden **authentifizierten** API-Requests (`POST`, `PUT`, `PATCH`, `DELETE`) auf **gematchten API-Routen** mit Aktion `create`/`update`/`delete`
 - Login-Erfolge (`login`) und Fehlversuche (`login_failed`)
 - Automatische 404-Bans (`auto_ban`)
 
@@ -95,7 +95,9 @@ Die Spalte **Vorgang** zeigt eine lesbare Beschreibung, z. B.:
 
 Die Suche im Audit-Log durchsucht auch diese Details.
 
-Nicht erfasst: lesende GET-Requests (außer Login).
+Unbekannte `/api`- und `/api/*`-Pfade liefern jetzt `404 {"error":"not found"}` (kein SPA-Fallback) und werden nicht als `create` geloggt. Unauthentifizierte Probes erscheinen nicht im Audit-Log.
+
+Nicht erfasst: lesende GET-Requests (außer Login), unauthentifizierte Requests und unbekannte API-Pfade.
 
 ## Dashboard
 

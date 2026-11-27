@@ -283,6 +283,8 @@ Payload:
 
 `/logs` paginates with `offset`/`limit` (newest first); `reason` matches `block_reason` as a substring. The total number of matches is returned in the `X-Total-Count` response header.
 
+Unknown `/api` and `/api/*` paths return `404 {"error":"not found"}`. The audit log only records authenticated, matched API routes; unauthenticated probes are not logged as `create`.
+
 `/logs`, `/stats` and `/audit` are **tenant-scoped**: non-superadmins only see entries and counters of their own tenant's sites; `/logs?file=…` (daily files) and system metrics are superadmin-only.
 
 ## Security headers & CORS
