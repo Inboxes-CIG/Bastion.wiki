@@ -268,7 +268,7 @@ Payload:
 
 | Methode | Pfad | Zweck |
 |---|---|---|
-| GET | `/logs` | Zugriffslogs (Filter: `site`, `blocked`, `status`, `q`, `limit`, `file`, `hide_admin`) |
+| GET | `/logs` | Zugriffslogs (Filter: `site`, `blocked`, `status`, `reason`, `q`, `limit`, `offset`, `file`, `hide_admin`; Gesamtzahl im Header `X-Total-Count`) |
 | GET | `/logs/files` | verfügbare Tagesdateien (superadmin) |
 | GET | `/audit` | Audit-Log |
 | GET | `/stats` | Dashboard-Daten |
@@ -277,6 +277,8 @@ Payload:
 | GET | `/admin/info` | Admin-Hosts/Info |
 
 `/stats/sites` liefert je Site (tenant-gefiltert für Nicht-Superadmins) Zugriffe, Blocks, Blockrate, Statusverteilung und Blockgründe über den gewählten Zeitraum; `all` = gesamter Aufbewahrungszeitraum der Logs.
+
+`/logs` paginiert mit `offset`/`limit` (neueste zuerst); `reason` filtert `block_reason` als Teilstring. Die Gesamtzahl der Treffer steht im Response-Header `X-Total-Count`.
 
 `/logs`, `/stats` und `/audit` sind **tenant-scope**: Nicht-Superadmins sehen nur Einträge und Zahlen der Sites ihres Tenants; `/logs?file=…` (Tagesdateien) und System-Kennzahlen sind Superadmin-only.
 

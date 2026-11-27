@@ -53,19 +53,22 @@ JSONL-Felder:
 
 ### Logs
 
-Für aggregierte Auswertungen je Site (Zugriffe, Blocks, Blockgründe, Zeitraum 24h/7d/30d/gesamt) siehe **Sites → Statistik**. in der GUI
+Für aggregierte Auswertungen je Site (Zugriffe, Blocks, Blockgründe, Zeitraum 24h/7d/30d/gesamt) siehe **Sites → Statistik** in der GUI.
 
-**Logs** mit Filtern:
+**Logs** mit Filtern und Pagination:
 
 - Site/Domain
 - `blocked=true/false`
-- Statuscode
+- Statuscode (exakt, z. B. 403, 429)
+- Blockgrund (Teilstring, z. B. `crowdsec`, `geoip`, `ratelimit`)
 - Suche über Pfad, Client-IP, Host
-- Limit
-- Tagesdatei auswählen
+- Tagesdatei auswählen (für die komplette Historie; die Live-Ansicht ist der RAM-Puffer)
 - Admin-Requests ausblenden
+- Pro Seite 50/100/200/500; Erste/Zurück/Weiter/Letzte und Gesamtzahl
 
-API: `GET /api/v1/logs?site=…&blocked=true&status=404&q=…&limit=200&file=access-2026-11-24.jsonl&hide_admin=true`
+Die Live-Ansicht aktualisiert sich automatisch nur auf Seite 1; in der Datei-Ansicht und auf weiteren Seiten wird manuell mit **Refresh** aktualisiert.
+
+API: `GET /api/v1/logs?site=…&blocked=true&status=403&reason=crowdsec&q=…&limit=100&offset=0&file=access-2026-11-24.jsonl&hide_admin=true` – die Antwort bleibt ein Array, die Gesamtzahl steht im Header `X-Total-Count`. Sortierung: neueste zuerst.
 
 ## Audit-Log
 
