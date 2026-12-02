@@ -19,6 +19,7 @@ Eine **Site** verbindet eine oder mehrere Domains mit einem Upstream. **Template
 | `extra_domains` | Weitere Domains/Aliase, gleicher Upstream |
 | `upstream_url` | Ziel, z. B. `http://127.0.0.1:3000` |
 | `upstream_host` | Optionaler `Host`-Header zum Backend |
+| `upstream_sni_from_host` | Bei HTTPS-Upstreams die **aufgerufene Domain** (bzw. den effektiven Host-Header) als TLS-SNI verwenden; wichtig für Backends mit strikter SNI-Prüfung und Sites mit mehreren Domains |
 | `upstream_insecure_skip_verify` | TLS-Zertifikat des HTTPS-Upstreams ignorieren (nur für selbstsignierte Backends) |
 | `tenant_id` | Mandant |
 | `template_id` | Optionales Template |
@@ -45,6 +46,7 @@ Eine Location gilt für einen Pfad-Prefix und kann fast alles überschreiben, wa
 | `path_prefix` | Pfad, z. B. `/api` oder `/static` |
 | `enabled` | Location aktiv/inaktiv |
 | `upstream_url` / `upstream_host` | Eigenes Backend für diesen Pfad |
+| `upstream_sni_from_host` | TLS-SNI für diesen Pfad aus der aufgerufenen Domain bilden |
 | `upstream_insecure_skip_verify` | TLS-Prüfung zum HTTPS-Upstream deaktivieren |
 | `auth_enabled` | Basic Auth für diesen Pfad |
 | `auth_users_mode` | `inherit` = Site-Benutzer, `own` = eigene Benutzer der Location |
@@ -115,6 +117,8 @@ Upstream-Ziele werden beim Speichern **und** beim Request geprüft, um Server-si
 > **Beispiel:** Ein Backend im Netz `10.0.0.0/8` funktioniert nur, wenn dieses CIDR in `security.upstream.allowed_hosts` (oder in der Tenant-Allowlist) steht.
 
 > **HTTPS-Upstream mit selbstsigniertem Zertifikat:** Setze `upstream_insecure_skip_verify` (Site/Location/Template) auf `true`. Damit wird die Zertifikatsprüfung zum Backend deaktiviert. Nur verwenden, wenn der Upstream vertrauenswürdig und das Zertifikat nicht anders lösbar ist.
+
+> **Backend mit strikter SNI-Prüfung:** Wenn der Backend-Server SNI und HTTP-`Host` abgleicht (z. B. Apache `SSLPolicy secure`), setze `upstream_sni_from_host: true`. Bastion verbindet dann weiterhin zur `upstream_url`, verwendet aber die jeweils aufgerufene Domain als TLS-SNI — auch bei mehreren Domains/Aliassen einer Site. Ohne diese Option bleibt der Host aus der Upstream-URL die SNI.
 
 ## HTTP/2 und HTTP/3
 

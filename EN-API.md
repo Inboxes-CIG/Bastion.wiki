@@ -166,6 +166,7 @@ Payload:
   "enabled": true,
   "upstream_url": "http://backend.example.com",
   "upstream_host": null,
+  "upstream_sni_from_host": false,
   "upstream_insecure_skip_verify": false,
   "auth_enabled": null,
   "auth_users_mode": "inherit",

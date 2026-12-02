@@ -19,6 +19,7 @@ A **site** connects one or more domains to an upstream. **Templates** hold reusa
 | `extra_domains` | Additional domains/aliases, same upstream |
 | `upstream_url` | Target, e.g. `http://127.0.0.1:3000` |
 | `upstream_host` | Optional `Host` header to the backend |
+| `upstream_sni_from_host` | For HTTPS upstreams, use the **requested domain** (or effective Host header) as TLS SNI; required by backends with strict SNI checks and sites with multiple domains |
 | `upstream_insecure_skip_verify` | Ignore the HTTPS upstream's TLS certificate (self-signed backends only) |
 | `tenant_id` | Tenant |
 | `template_id` | Optional template |
@@ -45,6 +46,7 @@ A location applies to a path prefix and can override almost everything a site co
 | `path_prefix` | Path, e.g. `/api` or `/static` |
 | `enabled` | Location active/inactive |
 | `upstream_url` / `upstream_host` | Dedicated backend for this path |
+| `upstream_sni_from_host` | Build the TLS SNI for this path from the requested domain |
 | `upstream_insecure_skip_verify` | Disable TLS verification for the HTTPS upstream |
 | `auth_enabled` | Basic Auth for this path |
 | `auth_users_mode` | `inherit` = site users, `own` = location-specific users |
@@ -115,6 +117,8 @@ Upstream targets are checked both on save and at request time to prevent server-
 > **Example:** a backend in the `10.0.0.0/8` network only works if that CIDR is in `security.upstream.allowed_hosts` (or the tenant allowlist).
 
 > **HTTPS upstream with a self-signed certificate:** set `upstream_insecure_skip_verify` (site/location/template) to `true`. This disables certificate verification towards the backend. Only use it when the upstream is trusted and the certificate cannot be fixed otherwise.
+
+> **Backend with strict SNI checks:** If the backend compares SNI and the HTTP `Host` (e.g. Apache `SSLPolicy secure`), set `upstream_sni_from_host: true`. Bastion still connects to `upstream_url`, but uses the requested domain as TLS SNI — including sites with multiple domains/aliases. Without this option, the host from the upstream URL remains the SNI.
 
 ## HTTP/2 and HTTP/3
 
