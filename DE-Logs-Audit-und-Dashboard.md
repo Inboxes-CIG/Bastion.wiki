@@ -52,6 +52,7 @@ JSONL-Felder:
 - Admin-Requests werden protokolliert, aber aus den Site-Statistiken ausgeschlossen
 - Blockierte Requests werden mit `status: 444` protokolliert; das ist ein nginx-Stil-Marker für „ohne Antwort geschlossen“ und wird nicht an den Client gesendet
 - Bei AutoBans steht `block_reason: "auto_ban"`; manuelle Blocks stehen als `blacklist` im Log
+- WAF-Treffer stehen als `waf_xss` bzw. `waf_sqli` im Log; im Modus `audit` bleibt `blocked: false`
 
 ### Logs
 

@@ -169,6 +169,7 @@ Payload:
   "upstream_sni_from_host": false,
   "upstream_insecure_skip_verify": false,
   "auth_enabled": null,
+  "waf_mode": null,
   "auth_users_mode": "inherit",
   "ip_rules_mode": "inherit",
   "cache_enabled": true,

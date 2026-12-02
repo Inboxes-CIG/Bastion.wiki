@@ -26,6 +26,7 @@ A **site** connects one or more domains to an upstream. **Templates** hold reusa
 | `cert_id` | Associated certificate |
 | `enabled` | Site active/inactive (inactive → silent block, `444` in the access log) |
 | `auth_enabled` | Per-site Basic Auth |
+| `waf_mode` | Baseline WAF for XSS/SQLi: `off`, `audit` (log only) or `block` (silent block) |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token bucket |
 | `geoip_enabled` / `geoip_mode` / `geoip_countries` | Country filter |
@@ -49,6 +50,7 @@ A location applies to a path prefix and can override almost everything a site co
 | `upstream_sni_from_host` | Build the TLS SNI for this path from the requested domain |
 | `upstream_insecure_skip_verify` | Disable TLS verification for the HTTPS upstream |
 | `auth_enabled` | Basic Auth for this path |
+| `waf_mode` | WAF mode for this path (`off`, `audit`, `block`) |
 | `auth_users_mode` | `inherit` = site users, `own` = location-specific users |
 | `ip_rules_mode` | `inherit` = site rules, `own` = location-specific allow/deny rules |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Cache override |
@@ -117,6 +119,8 @@ Upstream targets are checked both on save and at request time to prevent server-
 > **Example:** a backend in the `10.0.0.0/8` network only works if that CIDR is in `security.upstream.allowed_hosts` (or the tenant allowlist).
 
 > **HTTPS upstream with a self-signed certificate:** set `upstream_insecure_skip_verify` (site/location/template) to `true`. This disables certificate verification towards the backend. Only use it when the upstream is trusted and the certificate cannot be fixed otherwise.
+
+> **WAF (XSS/SQLi):** `waf_mode` checks the query string, selected headers and the request body for common XSS/SQLi patterns. `audit` only records `waf_xss`/`waf_sqli` in the access log; `block` closes the request silently. This is a **baseline check**, not a full mod_security/CRS replacement; use `audit` first if false positives are a concern. The body scan limit is global via `security.waf.scan_body_kb` (default 64).
 
 > **Backend with strict SNI checks:** If the backend compares SNI and the HTTP `Host` (e.g. Apache `SSLPolicy secure`), set `upstream_sni_from_host: true`. Bastion still connects to `upstream_url`, but uses the requested domain as TLS SNI — including sites with multiple domains/aliases. Without this option, the host from the upstream URL remains the SNI.
 

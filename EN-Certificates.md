@@ -18,7 +18,7 @@ Requirements:
 - Domain resolves to the server
 - Port 80 reachable from the internet
 - Public domain (no `.local`, `.test`, IPs)
-- ACME email address
+- ACME email address is **optional**
 
 In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page is only for manual uploads; issuance happens per site.
 

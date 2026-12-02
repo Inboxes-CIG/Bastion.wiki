@@ -18,7 +18,7 @@ Voraussetzungen:
 - Domain zeigt per DNS auf den Server
 - Port 80 ist von außen erreichbar
 - Domain ist öffentlich (keine `.local`, `.test`, IPs)
-- E-Mail-Adresse für ACME
+- E-Mail-Adresse für ACME ist **optional**
 
 Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Certificates** dient nur dem manuellen Upload; die Ausstellung erfolgt pro Site.
 

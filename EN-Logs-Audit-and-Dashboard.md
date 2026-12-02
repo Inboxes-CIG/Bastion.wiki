@@ -52,6 +52,7 @@ JSONL fields:
 - Admin requests are logged but excluded from site statistics
 - Blocked requests are logged with `status: 444`; this is an nginx-style marker for "closed without a response" and is not sent to the client
 - Auto-bans carry `block_reason: "auto_ban"`; manual blocks are logged as `blacklist`
+- WAF matches are logged as `waf_xss` or `waf_sqli`; in `audit` mode `blocked` stays `false`
 
 ### Logs
 
