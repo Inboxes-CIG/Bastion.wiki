@@ -50,6 +50,8 @@ JSONL fields:
 - Retention: `logging.retention_days` (default 30), older files removed on startup
 - An in-memory ring buffer (`logging.max_memory`, default 10000) for fast queries
 - Admin requests are logged but excluded from site statistics
+- Blocked requests are logged with `status: 444`; this is an nginx-style marker for "closed without a response" and is not sent to the client
+- Auto-bans carry `block_reason: "auto_ban"`; manual blocks are logged as `blacklist`
 
 ### Logs
 
@@ -59,7 +61,7 @@ For aggregated per-site analysis (requests, blocks, block reasons, ranges 24h/7d
 
 - Site/domain
 - `blocked=true/false`
-- Status code (exact, e.g. 403, 429)
+- Status code (exact, e.g. 403, 429, 444)
 - Block reason (substring, e.g. `crowdsec`, `geoip`, `ratelimit`)
 - Search across path, client IP, host
 - Daily file selector (for the full history; the live view is the RAM buffer)
@@ -68,7 +70,7 @@ For aggregated per-site analysis (requests, blocks, block reasons, ranges 24h/7d
 
 The live view auto-refreshes only on page 1; in file mode and on later pages refresh manually with **Refresh**.
 
-API: `GET /api/v1/logs?site=…&blocked=true&status=403&reason=crowdsec&q=…&limit=100&offset=0&file=access-2026-11-24.jsonl&hide_admin=true` – the response stays an array; the total is in the `X-Total-Count` header. Order: newest first.
+API: `GET /api/v1/logs?site=…&blocked=true&status=444&reason=crowdsec&q=…&limit=100&offset=0&file=access-2026-11-24.jsonl&hide_admin=true` – the response stays an array; the total is in the `X-Total-Count` header. Order: newest first.
 
 ## Audit log
 

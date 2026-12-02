@@ -13,7 +13,7 @@ Bastion prüft mehrere Schutzschichten in fester Reihenfolge.
 2. **Globale IP-Deny-Liste** → Block.
 3. **CrowdSec-Ban** → Block.
 4. **Site auflösen** (Domain/Extra-Domains) → sonst `502`.
-5. **Site deaktiviert** → `403`.
+5. **Site deaktiviert** → stiller Block (`444` im Log).
 6. **Site-IP-Regeln** (Deny → Block, Allow → Auth-Bypass).
 7. **Basic Auth** (Site oder Location).
 8. **GeoIP** (Location/Site/Template + Regeln).
@@ -36,6 +36,22 @@ Verhalten:
 - **Deny** blockt sofort (auch beim TLS-Handshake).
 - **Allow** überspringt CrowdSec, GeoIP und Rate Limit – **nicht** den per-Site-Login.
 - Die Liste wird alle 60 Sekunden neu geladen; Änderungen über die GUI sind sofort aktiv.
+
+## Block-Antworten (`444`)
+
+Blockierte Requests werden **ohne HTTP-Antwort** geschlossen. Im Access-Log steht dafür `status: 444` – ein nginx-Stil-Marker für „Verbindung ohne Antwort geschlossen“. Es wird **kein** 444-Status an den Client gesendet.
+
+Das gilt für:
+
+- globale IP-Deny-Liste
+- CrowdSec-Bans
+- GeoIP-Blocks
+- deaktivierte Sites
+- aktive 404-AutoBans (auch auf dem Admin-Host)
+
+HTTP/1.1-Verbindungen werden geschlossen, HTTP/2-Streams abgebrochen. Im Log bleiben `blocked: true` und `block_reason` erhalten (z. B. `blacklist`, `crowdsec`, `geoip`, `auto_ban`).
+
+Der **GUI-Zugriffsschutz** über IP-/GeoIP-Freigaben bleibt bewusst bei `403` mit einer kurzen Erklärung, damit Betreiber Fehlkonfigurationen erkennen.
 
 ## GUI-Zugriffsschutz (IP + GeoIP)
 
@@ -102,6 +118,7 @@ security:
 - **Admin-/API-404s ohne Authorization zählen mit** (Scanner/Probes); unbekannte `/api/*`-Pfade liefern dafür `404`.
 - Ein aktiver Auto-Ban sperrt auch den Admin-Host. Dafür wird die **echte Peer-IP** verwendet; eingehende `X-Forwarded-For`/`X-Real-IP` führen beim Admin-AutoBan bewusst zu keiner Zählung (Spoofing-Schutz).
 - Der Ban wird im **Audit-Log** als `auto_ban` festgehalten.
+- Im **Access-Log** erscheint der blockierte Request mit `status: 444` und `block_reason: "auto_ban"`; der Client erhält keine Antwort.
 - Nach dem Ban wird die IP-Liste sofort neu geladen; weitere Requests werden blockiert.
 
 **Anpassen:** `/etc/bastion/config.yaml` bearbeiten und `systemctl restart bastion`. Für stark frequentierte APIs ggf. höher setzen; für statische Sites niedriger.

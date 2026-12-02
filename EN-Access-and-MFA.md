@@ -13,7 +13,7 @@ Bastion checks several protection layers in a fixed order.
 2. **Global IP deny list** → block.
 3. **CrowdSec ban** → block.
 4. **Resolve site** (domain/extra domains) → otherwise `502`.
-5. **Site disabled** → `403`.
+5. **Site disabled** → silent block (`444` in the log).
 6. **Site IP rules** (deny → block, allow → auth bypass).
 7. **Basic Auth** (site or location).
 8. **GeoIP** (location/site/template + rules).
@@ -36,6 +36,22 @@ Behavior:
 - **Deny** blocks immediately (also during the TLS handshake).
 - **Allow** skips CrowdSec, GeoIP and rate limiting — **not** the per-site login.
 - The list reloads every 60 seconds; GUI changes take effect immediately.
+
+## Block responses (`444`)
+
+Blocked requests are closed **without an HTTP response**. The access log records `status: 444` – an nginx-style marker for "connection closed without a response". No 444 status line is sent to the client.
+
+This applies to:
+
+- global IP deny list
+- CrowdSec bans
+- GeoIP blocks
+- disabled sites
+- active 404 auto-bans (including on the admin host)
+
+HTTP/1.1 connections are closed; HTTP/2 streams are aborted. The log keeps `blocked: true` and `block_reason` (e.g. `blacklist`, `crowdsec`, `geoip`, `auto_ban`).
+
+**GUI access control** via IP/GeoIP allow rules intentionally stays at `403` with a short explanation so operators can spot misconfiguration.
 
 ## GUI access control (IP + GeoIP)
 
@@ -102,6 +118,7 @@ security:
 - **Admin/API 404s without Authorization are counted** (scanners/probes); unknown `/api/*` paths return `404` for this.
 - An active auto-ban also denies the admin host. The **real peer IP** is used; incoming `X-Forwarded-For`/`X-Real-IP` intentionally do not feed the admin auto-ban (spoofing protection).
 - The ban is recorded in the **audit log** as `auto_ban`.
+- The blocked request appears in the **access log** with `status: 444` and `block_reason: "auto_ban"`; the client receives no response.
 - The IP list reloads immediately; further requests are blocked.
 
 **Tuning:** edit `/etc/bastion/config.yaml` and restart. Raise the threshold for busy APIs; lower it for static sites.
