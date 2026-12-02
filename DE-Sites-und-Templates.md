@@ -23,7 +23,7 @@ Eine **Site** verbindet eine oder mehrere Domains mit einem Upstream. **Template
 | `tenant_id` | Mandant |
 | `template_id` | Optionales Template |
 | `cert_id` | Zugeordnetes Zertifikat |
-| `enabled` | Site aktiv/inaktiv (inaktiv → 403) |
+| `enabled` | Site aktiv/inaktiv (inaktiv → stiller Block, `444` im Log) |
 | `auth_enabled` | Per-Site Basic Auth |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response-Cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token-Bucket |
@@ -148,7 +148,7 @@ Zeitraum wählbar: **letzte 24 Stunden**, **letzte 7 Tage**, **letzte 30 Tage** 
 ## Löschen, Deaktivieren und Cache
 
 - **Site löschen** entfernt die Site (Soft-Delete). Der Cache wird **nicht** automatisch geleert.
-- **Site deaktivieren** → alle Requests erhalten `403`.
+- **Site deaktivieren** → alle Requests werden still geschlossen (`444` im Log).
 - **Location deaktivieren** → Fallback auf die Site-Konfiguration.
 - Nach Änderungen an Site oder Locations den Cache im Site-Detail manuell leeren, falls nötig (Location-Änderungen tun das automatisch).
 

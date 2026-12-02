@@ -23,7 +23,7 @@ A **site** connects one or more domains to an upstream. **Templates** hold reusa
 | `tenant_id` | Tenant |
 | `template_id` | Optional template |
 | `cert_id` | Associated certificate |
-| `enabled` | Site active/inactive (inactive → `403`) |
+| `enabled` | Site active/inactive (inactive → silent block, `444` in the access log) |
 | `auth_enabled` | Per-site Basic Auth |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token bucket |
@@ -148,7 +148,7 @@ Ranges: **last 24 hours**, **last 7 days**, **last 30 days** and **all time** (f
 ## Delete, disable and cache
 
 - **Delete site** removes it (soft delete). The cache is **not** cleared automatically.
-- **Disable site** → all requests receive `403`.
+- **Disable site** → all requests are closed silently (`444` in the access log).
 - **Disable location** → fall back to the site configuration.
 - Clear the site cache manually after site changes; location changes clear it automatically.
 

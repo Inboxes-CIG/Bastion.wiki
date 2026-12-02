@@ -68,7 +68,7 @@
 3. Global IP deny list → block.
 4. CrowdSec ban → block.
 5. Resolve site by `Host` (`domain` + `extra_domains`).
-6. Site enabled? Otherwise `403`.
+6. Site enabled? Otherwise silent block (`444` in the access log).
 7. Site IP rules and optional Basic Auth.
 8. GeoIP filter (location/site/template + rules).
 9. Rate limit.

@@ -142,7 +142,7 @@ Die Datenbank wird beim Start automatisch migriert (`AutoMigrate`).
 | Symptom | Ursache / Lösung |
 |---|---|
 | `502` mit `unknown_site` | `Host` passt zu keiner Site/Domain |
-| `403` trotz richtiger URL | Site deaktiviert, IP-Deny, CrowdSec, GeoIP oder Auto-Ban |
+| Keine Antwort / `444` im Log trotz richtiger URL | Site deaktiviert, IP-Deny, CrowdSec, GeoIP oder Auto-Ban (stiller Block) |
 | `429` | Rate Limit oder Basic-Auth-Lockout (`Retry-After` beachten) |
 | `401` | Basic Auth aktiv, aber keine/ungültige Zugangsdaten |
 | Login `429` in der GUI | Lockout nach 3 Fehlversuchen (IP **und** E-Mail, 10 Minuten); warten oder Client-IP wechseln |

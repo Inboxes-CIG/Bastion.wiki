@@ -142,7 +142,7 @@ The database is migrated automatically on startup (`AutoMigrate`).
 | Symptom | Cause / fix |
 |---|---|
 | `502` with `unknown_site` | `Host` matches no site/domain |
-| `403` despite a valid URL | Site disabled, IP deny, CrowdSec, GeoIP or auto-ban |
+| No response / `444` in the log despite a valid URL | Site disabled, IP deny, CrowdSec, GeoIP or auto-ban (silent block) |
 | `429` | Rate limit or Basic Auth lockout (check `Retry-After`) |
 | `401` | Basic Auth enabled but missing/invalid credentials |
 | GUI login returns `429` | Lockout after 3 failed attempts (IP **and** email, 10 minutes); wait or change client IP |
