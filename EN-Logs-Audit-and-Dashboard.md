@@ -78,6 +78,18 @@ The live view auto-refreshes only on page 1; in file mode and on later pages ref
 
 API: `GET /api/v1/logs?site=…&blocked=true&status=444&reason=crowdsec&q=…&limit=100&offset=0&file=access-2026-11-24.jsonl&hide_admin=true` – the response stays an array; the total is in the `X-Total-Count` header. Order: newest first.
 
+### Live console
+
+The **Live console** tab is visible to **superadmins only**. It shows access-log lines in combined-log format, similar to `tail -f`:
+
+- the last 200 entries from the in-memory buffer first
+- then new requests live
+- **Pause/Resume**, **Follow on/off**, **Reconnect**, **Clear**
+- maximum 5,000 lines in the browser
+- table filters do not apply here; the console shows all logs including GUI/admin
+
+Technically: `GET /api/v1/logs/stream` as an NDJSON stream, superadmin token required.
+
 ## Audit log
 
 The audit log lives in PostgreSQL (`audit_logs`) and is shown under **Audit** in the GUI.

@@ -78,6 +78,18 @@ Die Live-Ansicht aktualisiert sich automatisch nur auf Seite 1; in der Datei-Ans
 
 API: `GET /api/v1/logs?site=…&blocked=true&status=444&reason=crowdsec&q=…&limit=100&offset=0&file=access-2026-11-24.jsonl&hide_admin=true` – die Antwort bleibt ein Array, die Gesamtzahl steht im Header `X-Total-Count`. Sortierung: neueste zuerst.
 
+### Live-Konsole
+
+Der Tab **Live-Konsole** ist nur für **Superadmins** sichtbar. Er zeigt die Access-Log-Zeilen im Combined-Log-Format wie `tail -f`:
+
+- zuerst die letzten 200 Einträge aus dem In-Memory-Puffer
+- danach neue Requests live
+- **Pause/Fortsetzen**, **Folgen an/aus**, **Neu verbinden**, **Leeren**
+- maximal 5.000 Zeilen im Browser
+- Filter der Tabellenansicht gelten hier nicht; die Konsole zeigt alle Logs inklusive GUI/Admin
+
+Technisch: `GET /api/v1/logs/stream` als NDJSON-Stream, nur mit gültigem Superadmin-Token.
+
 ## Audit-Log
 
 Das Audit-Log liegt in PostgreSQL (`audit_logs`) und wird in der GUI unter **Audit** angezeigt.
