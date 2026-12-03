@@ -45,8 +45,19 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 
 - **Tenant** kann geändert werden (Superadmin; Tenant-Admins nur innerhalb ihres Tenants).
 - **Auto-Renew** kann umgeschaltet werden.
-- Bei manuellen Zertifikaten kann die **Domain-Bezeichnung** geändert werden; Zertifikat und Schlüssel werden dabei nicht ersetzt — dafür neu hochladen.
+- Bei manuellen Zertifikaten kann die **Domain-Bezeichnung** geändert werden.
+- **Zertifikat ersetzen:** Certificate PEM und Private Key PEM beide ausfüllen; leer lassen heißt unverändert. Beide Felder werden gemeinsam validiert und atomar geschrieben.
 - Bei Let's-Encrypt-Zertifikaten ist die Domain durch das Zertifikat vorgegeben.
+
+## Dateiablage
+
+- Manuelle Zertifikate liegen unter `/var/lib/bastion/certs/manual/<uuid>/`:
+  - `cert.pem`
+  - `key.pem`
+  - `meta.json`
+- Rechte: Verzeichnis `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`.
+- Bestehende manuelle PEMs in PostgreSQL werden beim Start automatisch dorthin migriert; die PEM-Spalten werden erst nach erfolgreichem Schreiben geleert.
+- Let's-Encrypt-Zertifikate bleiben in der DB und im certmagic-ACME-Verzeichnis `/var/lib/bastion/certs/acme`.
 
 ## Admin-Zertifikat
 

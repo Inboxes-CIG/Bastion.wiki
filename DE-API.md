@@ -211,7 +211,7 @@ Payload:
 
 `POST /certificates` = manueller Upload (`domain`, `cert_pem`, `key_pem`, `tenant_id`).
 `POST /certificates/issue` = Let's Encrypt (`site_id` oder `domain`, `email`). Freie `domain`/`domains` ohne `site_id` sind dem Superadmin vorbehalten.
-`PUT /certificates/:id` ändert `domain` (Label), `tenant_id` und `auto_renew`; Tenant-Admins können nicht in einen anderen Tenant verschieben.
+`PUT /certificates/:id` ändert `domain` (Label), `tenant_id` und `auto_renew`; Tenant-Admins können nicht in einen anderen Tenant verschieben. Bei manuellen Zertifikaten können `cert_pem` und `key_pem` **gemeinsam** angegeben werden, um das Zertifikat zu ersetzen.
 
 ### Benutzer / Tenants / Rollen
 

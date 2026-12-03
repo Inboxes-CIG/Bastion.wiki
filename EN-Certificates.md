@@ -45,8 +45,19 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 
 - **Tenant** can be changed (superadmin; tenant admins only within their tenant).
 - **Auto-renew** can be toggled.
-- For manual certificates the **domain label** can be changed; the certificate and key are not replaced — upload a new certificate for that.
+- For manual certificates the **domain label** can be changed.
+- **Replace certificate:** fill in both certificate PEM and private key PEM; leave both empty to keep them unchanged. Both are validated and written atomically.
 - For Let's Encrypt certificates the domain is defined by the certificate.
+
+## File storage
+
+- Manual certificates live under `/var/lib/bastion/certs/manual/<uuid>/`:
+  - `cert.pem`
+  - `key.pem`
+  - `meta.json`
+- Permissions: directory `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`.
+- Existing manual PEMs in PostgreSQL are migrated there on startup; the PEM columns are cleared only after a successful write.
+- Let's Encrypt certificates remain in the DB and in certmagic's ACME directory `/var/lib/bastion/certs/acme`.
 
 ## Admin certificate
 
