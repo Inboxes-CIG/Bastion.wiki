@@ -57,6 +57,7 @@ JSONL fields:
 - Custom filter matches are logged as `filter:<name>`
 - `path` contains the full path **including the query string** (`/search?q=…&page=2`); fragments (`#…`) are never sent to the server and therefore do not appear in the log
 - The log view shows a short client label under the IP, derived from the User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO bots, curl, Python, etc.); unknown agents show the beginning of the User-Agent, with the full agent in the tooltip
+- Bastion/GUI requests are hidden by default; remove the **Hide Bastion/GUI logs** check to show them
 
 ### Logs
 

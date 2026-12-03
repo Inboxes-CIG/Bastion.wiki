@@ -57,6 +57,7 @@ JSONL-Felder:
 - Benutzerdefinierte Filter stehen als `filter:<Name>` im Log
 - Das Feld `path` enthält den vollständigen Pfad **inklusive Query-String** (`/suche?q=…&page=2`); Fragmente (`#…`) werden nie an den Server gesendet und erscheinen daher nicht im Log
 - In der Log-Ansicht steht unter der IP eine kurze Client-Kennung aus dem User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO-Bots, curl, Python usw.); bei unbekannten Agents wird der Anfang des User-Agents angezeigt, der vollständige Agent bleibt als Tooltip erhalten
+- GUI-/Bastion-Requests sind standardmäßig ausgeblendet; Haken **Bastion-/GUI-Logs ausblenden** entfernen, um sie anzuzeigen
 
 ### Logs
 
