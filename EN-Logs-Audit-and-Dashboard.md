@@ -55,6 +55,7 @@ JSONL fields:
 - WAF matches are logged as `waf_xss` or `waf_sqli`; in `audit` mode `blocked` stays `false`
 - External blocklist matches are logged as `external:<slug>` (e.g. `external:tor-exits`)
 - `path` contains the full path **including the query string** (`/search?q=…&page=2`); fragments (`#…`) are never sent to the server and therefore do not appear in the log
+- The log view shows a short client label under the IP, derived from the User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO bots, curl, Python, etc.); the full User-Agent remains available as a tooltip
 
 ### Logs
 
