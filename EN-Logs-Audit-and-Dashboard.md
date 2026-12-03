@@ -88,6 +88,8 @@ The **Live console** tab is visible to **superadmins only**. It shows access-log
 - maximum 5,000 lines in the browser
 - table filters do not apply here; the console shows all logs including GUI/admin
 
+Lines are colored by HTTP status: **2xx green**, **3xx gray**, **4xx amber**, **5xx red**, **444 violet** (intentional silent block).
+
 Pausing keeps the connection open and drops new lines locally. **Reconnect** clears the buffer and restarts the stream so lines are not replayed twice.
 
 Technically: `GET /api/v1/logs/stream` as an NDJSON stream, superadmin token required.

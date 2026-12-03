@@ -88,6 +88,8 @@ Der Tab **Live-Konsole** ist nur für **Superadmins** sichtbar. Er zeigt die Acc
 - maximal 5.000 Zeilen im Browser
 - Filter der Tabellenansicht gelten hier nicht; die Konsole zeigt alle Logs inklusive GUI/Admin
 
+Die Zeilen sind nach HTTP-Status eingefärbt: **2xx grün**, **3xx grau**, **4xx gelb**, **5xx rot**, **444 violett** (bewusster Silent-Block).
+
 Beim Pausieren bleibt die Verbindung offen, neue Zeilen werden lokal verworfen. **Neu verbinden** leert den Puffer und startet den Stream neu, damit keine Zeilen doppelt erscheinen.
 
 Technisch: `GET /api/v1/logs/stream` als NDJSON-Stream, nur mit gültigem Superadmin-Token.
