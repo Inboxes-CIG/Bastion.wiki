@@ -206,10 +206,12 @@ Payload:
 | GET | `/certificates/:id` | any |
 | POST | `/certificates` | superadmin, tenant_admin |
 | POST | `/certificates/issue` | superadmin, tenant_admin |
+| PUT | `/certificates/:id` | superadmin, tenant_admin |
 | DELETE | `/certificates/:id` | superadmin, tenant_admin |
 
 `POST /certificates` = manual upload (`domain`, `cert_pem`, `key_pem`, `tenant_id`).
 `POST /certificates/issue` = Let's Encrypt (`site_id` or `domain`, `email`). Free `domain`/`domains` without `site_id` are superadmin-only.
+`PUT /certificates/:id` changes `domain` (label), `tenant_id` and `auto_renew`; tenant admins cannot move certificates to another tenant.
 
 ### Users / tenants / roles
 

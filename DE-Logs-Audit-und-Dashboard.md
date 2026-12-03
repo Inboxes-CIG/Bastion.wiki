@@ -54,6 +54,7 @@ JSONL-Felder:
 - Bei AutoBans steht `block_reason: "auto_ban"`; manuelle Blocks stehen als `blacklist` im Log
 - WAF-Treffer stehen als `waf_xss` bzw. `waf_sqli` im Log; im Modus `audit` bleibt `blocked: false`
 - Externe Blocklisten stehen als `external:<slug>` im Log (z. B. `external:tor-exits`)
+- Benutzerdefinierte Filter stehen als `filter:<Name>` im Log
 - Das Feld `path` enthält den vollständigen Pfad **inklusive Query-String** (`/suche?q=…&page=2`); Fragmente (`#…`) werden nie an den Server gesendet und erscheinen daher nicht im Log
 - In der Log-Ansicht steht unter der IP eine kurze Client-Kennung aus dem User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO-Bots, curl, Python usw.); bei unbekannten Agents wird der Anfang des User-Agents angezeigt, der vollständige Agent bleibt als Tooltip erhalten
 

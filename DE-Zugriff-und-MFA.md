@@ -60,6 +60,22 @@ Verhalten:
 - Admin-Hosts bleiben ausgenommen
 - große Listen (Bitwire: ca. 4 Mio. Einträge) brauchen spürbar RAM; Presets deshalb bewusst einzeln aktivieren
 
+## Benutzerdefinierte Filter
+
+Pro **Site**, **Template** und **Location** lassen sich eigene Regeln anlegen. Eine Regel kann User-Agent und Pfad prüfen:
+
+- **User-Agent:** `contains` (case-insensitive) oder `regex`
+- **Pfad:** `contains`, `prefix` oder `regex`
+- **Methode:** optional, z. B. `GET`
+- **Aktion:** `block` (stiller `444`) oder `log` (nur Access-Log)
+
+Alle gesetzten Bedingungen einer Regel müssen zutreffen (**AND**). Mehrere Regeln werden der Reihe nach geprüft; die erste passende gewinnt. Im Access-Log steht der Grund als `filter:<Name>`.
+
+- Die **globale Allowlist hat Vorrang**: allowlistete IPs werden von Custom-Filtern nicht blockiert.
+- **Site/Location:** `custom_filters = null` erbt die Template-Regeln; eine eigene Liste (auch leer) ersetzt sie.
+- Regexe werden mit Go/RE2 kompiliert und beim Speichern validiert.
+- GUI: **Site → Filter**, **Template → Sicherheit**, **Location → Benutzerdefinierte Filter**.
+
 ## Block-Antworten (`444`)
 
 Blockierte Requests werden **ohne HTTP-Antwort** geschlossen. Im Access-Log steht dafür `status: 444` – ein nginx-Stil-Marker für „Verbindung ohne Antwort geschlossen“. Es wird **kein** 444-Status an den Client gesendet.

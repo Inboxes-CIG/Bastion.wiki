@@ -39,6 +39,15 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - The apex (`example.com`) must also be a SAN if it should be served.
 - Deleting a certificate clears the SNI cache; the next matching certificate or the admin bootstrap cert is used.
 
+## Editing a certificate
+
+**Certificates → pencil icon**
+
+- **Tenant** can be changed (superadmin; tenant admins only within their tenant).
+- **Auto-renew** can be toggled.
+- For manual certificates the **domain label** can be changed; the certificate and key are not replaced — upload a new certificate for that.
+- For Let's Encrypt certificates the domain is defined by the certificate.
+
 ## Admin certificate
 
 Issue a Let's Encrypt certificate for the GUI domain under **Settings → GUI certificate**. Admin domains come from `server.admin_hosts`; local IPs and `localhost` are served by a self-signed bootstrap certificate so the GUI is reachable right after installation.

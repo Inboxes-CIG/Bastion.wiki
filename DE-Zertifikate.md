@@ -39,6 +39,15 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - Die Apex-Domain (`example.com`) muss zusätzlich als SAN im Zertifikat stehen, wenn sie bedient werden soll.
 - Beim Löschen eines Zertifikats wird der SNI-Cache bereinigt; danach greift das nächste passende Zertifikat oder das Admin-Bootstrap-Zertifikat.
 
+## Zertifikat bearbeiten
+
+**Certificates → Stift-Symbol**
+
+- **Tenant** kann geändert werden (Superadmin; Tenant-Admins nur innerhalb ihres Tenants).
+- **Auto-Renew** kann umgeschaltet werden.
+- Bei manuellen Zertifikaten kann die **Domain-Bezeichnung** geändert werden; Zertifikat und Schlüssel werden dabei nicht ersetzt — dafür neu hochladen.
+- Bei Let's-Encrypt-Zertifikaten ist die Domain durch das Zertifikat vorgegeben.
+
 ## Admin-Zertifikat
 
 Für die GUI-Domain kannst du unter **Settings → GUI-Zertifikat** ein Let's-Encrypt-Zertifikat ausstellen. Die Admin-Domains kommen aus `server.admin_hosts`; zusätzlich werden lokale IPs und `localhost` mit einem selbstsignierten Bootstrap-Zertifikat bedient, damit die GUI nach der Installation erreichbar ist.

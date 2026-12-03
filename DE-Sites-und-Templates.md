@@ -27,6 +27,7 @@ Eine **Site** verbindet eine oder mehrere Domains mit einem Upstream. **Template
 | `enabled` | Site aktiv/inaktiv (inaktiv → stiller Block, `444` im Log) |
 | `auth_enabled` | Per-Site Basic Auth |
 | `waf_mode` | Basis-WAF für XSS/SQLi: `off`, `audit` (nur loggen) oder `block` (stiller Block) |
+| `custom_filters` | Eigene User-Agent-/Pfad-Regeln; `null` erbt Template-Regeln, eigene Liste ersetzt sie |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response-Cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token-Bucket |
 | `geoip_enabled` / `geoip_mode` / `geoip_countries` | Länderfilter |
@@ -51,6 +52,7 @@ Eine Location gilt für einen Pfad-Prefix und kann fast alles überschreiben, wa
 | `upstream_insecure_skip_verify` | TLS-Prüfung zum HTTPS-Upstream deaktivieren |
 | `auth_enabled` | Basic Auth für diesen Pfad |
 | `waf_mode` | WAF-Modus für diesen Pfad (`off`, `audit`, `block`) |
+| `custom_filters` | Eigene Filter für diesen Pfad; `null` erbt Site/Template-Regeln |
 | `auth_users_mode` | `inherit` = Site-Benutzer, `own` = eigene Benutzer der Location |
 | `ip_rules_mode` | `inherit` = Site-Regeln, `own` = eigene Allow/Deny-Regeln |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Cache-Override |

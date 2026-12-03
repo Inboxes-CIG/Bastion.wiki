@@ -60,6 +60,22 @@ Behavior:
 - admin hosts stay exempt
 - large feeds (Bitwire: ~4M entries) use noticeable RAM; enable presets individually
 
+## Custom filters
+
+You can create rules per **site**, **template** and **location**. A rule can match User-Agent and path:
+
+- **User-Agent:** `contains` (case-insensitive) or `regex`
+- **Path:** `contains`, `prefix` or `regex`
+- **Method:** optional, e.g. `GET`
+- **Action:** `block` (silent `444`) or `log` (access log only)
+
+All configured conditions of a rule must match (**AND**). Rules are checked in order; the first match wins. The access log records `filter:<name>`.
+
+- The **global allowlist takes precedence**: allowlisted IPs are not blocked by custom filters.
+- **Site/location:** `custom_filters = null` inherits the template rules; an own list (including an empty one) replaces them.
+- Regexes use Go/RE2 and are validated on save.
+- GUI: **Site → Filters**, **Template → Security**, **Location → Custom filters**.
+
 ## Block responses (`444`)
 
 Blocked requests are closed **without an HTTP response**. The access log records `status: 444` – an nginx-style marker for "connection closed without a response". No 444 status line is sent to the client.

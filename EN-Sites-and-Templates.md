@@ -27,6 +27,7 @@ A **site** connects one or more domains to an upstream. **Templates** hold reusa
 | `enabled` | Site active/inactive (inactive → silent block, `444` in the access log) |
 | `auth_enabled` | Per-site Basic Auth |
 | `waf_mode` | Baseline WAF for XSS/SQLi: `off`, `audit` (log only) or `block` (silent block) |
+| `custom_filters` | Custom User-Agent/path rules; `null` inherits template rules, an own list replaces them |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token bucket |
 | `geoip_enabled` / `geoip_mode` / `geoip_countries` | Country filter |
@@ -51,6 +52,7 @@ A location applies to a path prefix and can override almost everything a site co
 | `upstream_insecure_skip_verify` | Disable TLS verification for the HTTPS upstream |
 | `auth_enabled` | Basic Auth for this path |
 | `waf_mode` | WAF mode for this path (`off`, `audit`, `block`) |
+| `custom_filters` | Custom filters for this path; `null` inherits site/template rules |
 | `auth_users_mode` | `inherit` = site users, `own` = location-specific users |
 | `ip_rules_mode` | `inherit` = site rules, `own` = location-specific allow/deny rules |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Cache override |
