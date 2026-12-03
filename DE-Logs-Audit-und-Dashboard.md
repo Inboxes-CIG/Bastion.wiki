@@ -53,6 +53,7 @@ JSONL-Felder:
 - Blockierte Requests werden mit `status: 444` protokolliert; das ist ein nginx-Stil-Marker für „ohne Antwort geschlossen“ und wird nicht an den Client gesendet
 - Bei AutoBans steht `block_reason: "auto_ban"`; manuelle Blocks stehen als `blacklist` im Log
 - WAF-Treffer stehen als `waf_xss` bzw. `waf_sqli` im Log; im Modus `audit` bleibt `blocked: false`
+- Externe Blocklisten stehen als `external:<slug>` im Log (z. B. `external:tor-exits`)
 - Das Feld `path` enthält den vollständigen Pfad **inklusive Query-String** (`/suche?q=…&page=2`); Fragmente (`#…`) werden nie an den Server gesendet und erscheinen daher nicht im Log
 
 ### Logs

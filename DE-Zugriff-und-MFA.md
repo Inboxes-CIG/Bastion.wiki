@@ -37,13 +37,36 @@ Verhalten:
 - **Allow** überspringt CrowdSec, GeoIP und Rate Limit – **nicht** den per-Site-Login.
 - Die Liste wird alle 60 Sekunden neu geladen; Änderungen über die GUI sind sofort aktiv.
 
+## Externe Blocklisten
+
+Unter **IP-Listen → Externe Blocklisten** können vordefinierte Remote-Feeds aktiviert werden. Alle Presets sind **standardmäßig deaktiviert**. `!!` markiert Listen mit Lizenz- oder Kommerz-Hinweis; die Erklärung steht direkt an der Liste.
+
+| Preset | Lizenz / Hinweis |
+|---|---|
+| IPsum | Unlicense/Public Domain – kommerziell nutzbar |
+| blocklist.de | kostenlos; bei sehr hohem Downloadvolumen können Einschränkungen gelten |
+| Tor Exit Nodes | CC BY 4.0 – Attribution nötig; Tor-Nutzer sind nicht automatisch bösartig |
+| FireHOL level1/2/3 | aggregiert u. a. Spamhaus DROP; kommerzielle Nutzung vorher prüfen |
+| ThreatHive | kommerzielle interne Nutzung erlaubt; nicht weiterverkaufen oder in ein bezahltes Produkt bündeln |
+| Bitwire Inbound | CC BY-NC-SA 4.0 – **nur nicht-kommerziell**; enthält Spamhaus-Daten |
+
+Verhalten:
+
+- global für alle Sites
+- Hintergrund-Download; der letzte gültige Snapshot bleibt bei Fehlern aktiv
+- Snapshots unter `/var/lib/bastion/blocklists/`
+- Treffer werden still geschlossen (`444`) und als `external:<slug>` im Access-Log geführt
+- manuelle Allowlist-Einträge überschreiben externe Feeds
+- Admin-Hosts bleiben ausgenommen
+- große Listen (Bitwire: ca. 4 Mio. Einträge) brauchen spürbar RAM; Presets deshalb bewusst einzeln aktivieren
+
 ## Block-Antworten (`444`)
 
 Blockierte Requests werden **ohne HTTP-Antwort** geschlossen. Im Access-Log steht dafür `status: 444` – ein nginx-Stil-Marker für „Verbindung ohne Antwort geschlossen“. Es wird **kein** 444-Status an den Client gesendet.
 
 Das gilt für:
 
-- globale IP-Deny-Liste
+- globale IP-Deny-Liste und externe Blocklisten
 - CrowdSec-Bans
 - GeoIP-Blocks
 - deaktivierte Sites

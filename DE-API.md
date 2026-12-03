@@ -256,8 +256,13 @@ Payload:
 |---|---|---|
 | GET | `/iplist` | superadmin |
 | POST/PUT/DELETE | `/iplist` | superadmin |
+| GET | `/external-blocklists` | superadmin |
+| PUT | `/external-blocklists/:id` | superadmin |
+| POST | `/external-blocklists/:id/refresh` | superadmin |
 
 `POST`/`PUT` akzeptieren zusätzlich `ttl_seconds` (int; 0 = unbegrenzt) oder `expires_at` (RFC3339). `PUT` ohne beide Felder lässt den bestehenden Ablauf unverändert. Antworten enthalten `expires_at` und `source` (`manual`/`auto_ban`); abgelaufene Einträge werden bei `GET` ausgeblendet und beim nächsten Reload gelöscht.
+
+`PUT /external-blocklists/:id` akzeptiert `enabled` und optional `interval_seconds` (min. 300). `POST /external-blocklists/:id/refresh` startet einen Hintergrund-Download.
 
 ### Cache
 

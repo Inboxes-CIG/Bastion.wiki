@@ -37,13 +37,36 @@ Behavior:
 - **Allow** skips CrowdSec, GeoIP and rate limiting — **not** the per-site login.
 - The list reloads every 60 seconds; GUI changes take effect immediately.
 
+## External blocklists
+
+Under **IP Lists → External blocklists** you can enable predefined remote feeds. All presets are **disabled by default**. `!!` marks feeds with a license/commercial-use note; the explanation is shown next to the feed.
+
+| Preset | License / note |
+|---|---|
+| IPsum | Unlicense/public domain – commercial use allowed |
+| blocklist.de | free; very large download volumes may be limited |
+| Tor Exit Nodes | CC BY 4.0 – attribution required; Tor users are not automatically malicious |
+| FireHOL level1/2/3 | aggregates e.g. Spamhaus DROP; check commercial-use terms |
+| ThreatHive | commercial internal use allowed; do not resell or bundle into a paid product |
+| Bitwire Inbound | CC BY-NC-SA 4.0 – **non-commercial only**; contains Spamhaus data |
+
+Behavior:
+
+- global for all sites
+- background download; the last valid snapshot stays active on errors
+- snapshots under `/var/lib/bastion/blocklists/`
+- matches are closed silently (`444`) and logged as `external:<slug>`
+- manual allowlist entries override external feeds
+- admin hosts stay exempt
+- large feeds (Bitwire: ~4M entries) use noticeable RAM; enable presets individually
+
 ## Block responses (`444`)
 
 Blocked requests are closed **without an HTTP response**. The access log records `status: 444` – an nginx-style marker for "connection closed without a response". No 444 status line is sent to the client.
 
 This applies to:
 
-- global IP deny list
+- global IP deny list and external blocklists
 - CrowdSec bans
 - GeoIP blocks
 - disabled sites
