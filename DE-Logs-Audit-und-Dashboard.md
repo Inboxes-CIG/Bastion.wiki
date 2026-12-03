@@ -88,6 +88,8 @@ Der Tab **Live-Konsole** ist nur für **Superadmins** sichtbar. Er zeigt die Acc
 - maximal 5.000 Zeilen im Browser
 - Filter der Tabellenansicht gelten hier nicht; die Konsole zeigt alle Logs inklusive GUI/Admin
 
+Beim Pausieren bleibt die Verbindung offen, neue Zeilen werden lokal verworfen. **Neu verbinden** leert den Puffer und startet den Stream neu, damit keine Zeilen doppelt erscheinen.
+
 Technisch: `GET /api/v1/logs/stream` als NDJSON-Stream, nur mit gültigem Superadmin-Token.
 
 ## Audit-Log

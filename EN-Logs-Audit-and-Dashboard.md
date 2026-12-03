@@ -88,6 +88,8 @@ The **Live console** tab is visible to **superadmins only**. It shows access-log
 - maximum 5,000 lines in the browser
 - table filters do not apply here; the console shows all logs including GUI/admin
 
+Pausing keeps the connection open and drops new lines locally. **Reconnect** clears the buffer and restarts the stream so lines are not replayed twice.
+
 Technically: `GET /api/v1/logs/stream` as an NDJSON stream, superadmin token required.
 
 ## Audit log
