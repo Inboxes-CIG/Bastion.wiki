@@ -26,7 +26,7 @@ A **site** connects one or more domains to an upstream. **Templates** hold reusa
 | `cert_id` | Associated certificate |
 | `enabled` | Site active/inactive (inactive → silent block, `444` in the access log) |
 | `auth_enabled` | Per-site Basic Auth |
-| `waf_mode` | Baseline WAF for XSS/SQLi: `off`, `audit` (log only) or `block` (silent block) |
+| `waf_mode` | Baseline WAF for XSS/SQLi/LFI: `off`, `audit` (log only) or `block` (silent block) |
 | `custom_filters` | Custom User-Agent/path rules; `null` inherits template rules, an own list replaces them |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token bucket |
@@ -122,7 +122,7 @@ Upstream targets are checked both on save and at request time to prevent server-
 
 > **HTTPS upstream with a self-signed certificate:** set `upstream_insecure_skip_verify` (site/location/template) to `true`. This disables certificate verification towards the backend. Only use it when the upstream is trusted and the certificate cannot be fixed otherwise.
 
-> **WAF (XSS/SQLi):** `waf_mode` checks the query string, selected headers and the request body for common XSS/SQLi patterns. `audit` only records `waf_xss`/`waf_sqli` in the access log; `block` closes the request silently. This is a **baseline check**, not a full mod_security/CRS replacement; use `audit` first if false positives are a concern. The body scan limit is global via `security.waf.scan_body_kb` (default 64).
+> **WAF (XSS/SQLi/LFI):** `waf_mode` checks the query string, selected headers and the request body for common XSS/SQLi patterns. It also detects local file inclusion patterns (path traversal, sensitive files, stream wrappers, null bytes). `audit` only records `waf_xss`/`waf_sqli` in the access log; `block` closes the request silently. This is a **baseline check**, not a full mod_security/CRS replacement; use `audit` first if false positives are a concern. The body scan limit is global via `security.waf.scan_body_kb` (default 64).
 
 > **Backend with strict SNI checks:** If the backend compares SNI and the HTTP `Host` (e.g. Apache `SSLPolicy secure`), set `upstream_sni_from_host: true`. Bastion still connects to `upstream_url`, but uses the requested domain as TLS SNI — including sites with multiple domains/aliases. Without this option, the host from the upstream URL remains the SNI.
 

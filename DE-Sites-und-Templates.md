@@ -26,7 +26,7 @@ Eine **Site** verbindet eine oder mehrere Domains mit einem Upstream. **Template
 | `cert_id` | Zugeordnetes Zertifikat |
 | `enabled` | Site aktiv/inaktiv (inaktiv → stiller Block, `444` im Log) |
 | `auth_enabled` | Per-Site Basic Auth |
-| `waf_mode` | Basis-WAF für XSS/SQLi: `off`, `audit` (nur loggen) oder `block` (stiller Block) |
+| `waf_mode` | Basis-WAF für XSS/SQLi/LFI: `off`, `audit` (nur loggen) oder `block` (stiller Block) |
 | `custom_filters` | Eigene User-Agent-/Pfad-Regeln; `null` erbt Template-Regeln, eigene Liste ersetzt sie |
 | `cache_enabled` / `cache_ttl` / `cache_max_object_kb` | Response-Cache |
 | `rate_limit_rps` / `rate_limit_burst` | Token-Bucket |
@@ -122,7 +122,7 @@ Upstream-Ziele werden beim Speichern **und** beim Request geprüft, um Server-si
 
 > **HTTPS-Upstream mit selbstsigniertem Zertifikat:** Setze `upstream_insecure_skip_verify` (Site/Location/Template) auf `true`. Damit wird die Zertifikatsprüfung zum Backend deaktiviert. Nur verwenden, wenn der Upstream vertrauenswürdig und das Zertifikat nicht anders lösbar ist.
 
-> **WAF (XSS/SQLi):** `waf_mode` prüft Query-String, ausgewählte Header und den Request-Body auf häufige XSS-/SQLi-Muster. `audit` schreibt nur `waf_xss`/`waf_sqli` ins Access-Log, `block` schließt den Request still. Das ist eine **Basisprüfung**, kein vollständiger mod_security/CRS-Ersatz; bei false positives zuerst `audit` verwenden. Die Scan-Größe für Bodies ist global über `security.waf.scan_body_kb` (Default 64) steuerbar.
+> **WAF (XSS/SQLi/LFI):** `waf_mode` prüft Query-String, ausgewählte Header und den Request-Body auf häufige XSS-/SQLi-Muster. Zusätzlich erkennt sie Local-File-Inclusion-Muster (Path Traversal, sensible Dateien, Stream-Wrapper, Null-Byte). `audit` schreibt nur `waf_xss`/`waf_sqli` ins Access-Log, `block` schließt den Request still. Das ist eine **Basisprüfung**, kein vollständiger mod_security/CRS-Ersatz; bei false positives zuerst `audit` verwenden. Die Scan-Größe für Bodies ist global über `security.waf.scan_body_kb` (Default 64) steuerbar.
 
 > **Backend mit strikter SNI-Prüfung:** Wenn der Backend-Server SNI und HTTP-`Host` abgleicht (z. B. Apache `SSLPolicy secure`), setze `upstream_sni_from_host: true`. Bastion verbindet dann weiterhin zur `upstream_url`, verwendet aber die jeweils aufgerufene Domain als TLS-SNI — auch bei mehreren Domains/Aliassen einer Site. Ohne diese Option bleibt der Host aus der Upstream-URL die SNI.
 

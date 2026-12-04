@@ -174,6 +174,8 @@ Die Datenbank wird beim Start automatisch migriert (`AutoMigrate`).
 - Firewall: nur 80/443 (TCP) und 443/UDP (HTTP/3)
 - Bei Betrieb hinter einem CDN/Proxy: `X-Forwarded-For` nur von vertrauenswürdigen Quellen akzeptieren (Bastion vertraut dem Header)
 
+- **Bad Behavior:** Unter **Settings → Bad Behavior** lassen sich zählende 4xx-Statuscodes, Schwelle, Zeitfenster und Sperrdauern live einstellen. 429, 444 und 5xx zählen nie; globale und Site-IP-Allowlists sind ausgenommen. Basic-Auth-401 zählt mit.
+
 ## Weitere Einschränkungen
 
 - Access-Token (15 min) laufen aus, sind aber bis dahin nicht einzeln widerrufbar; Refresh-Token werden rotiert und serverseitig gesperrt.
