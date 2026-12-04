@@ -75,6 +75,18 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - Existing manual PEMs in PostgreSQL are migrated there on startup; the PEM columns are cleared only after a successful write.
 - Let's Encrypt certificates remain in the DB and in certmagic's ACME directory `/var/lib/bastion/certs/acme`.
 
+## Expiry notifications
+
+Bastion can warn about expiring certificates by email. Configure it under **Settings → Notifications**.
+
+- **Global SMTP (superadmin):** server, port, encryption (STARTTLS, implicit TLS, none), username, password, sender, fallback recipients, default threshold and whether self-signed certificates are included.
+- **Per tenant:** notifications on/off, up to 20 recipients, threshold **10–40 days** before expiry.
+- **Fallback:** certificates without a tenant, or without tenant recipients, use the certificate email or the global fallback recipients.
+- The check runs at startup and every **6 hours**; exactly one mail is sent per certificate and expiry date (deduplicated in `certificate_notices`).
+- Self-signed certificates are excluded by default.
+- **Send test** and **Check now** are available in the superadmin section.
+- SMTP credentials live in `/var/lib/bastion/settings.json` (mode `0600`); the API never returns the password.
+
 ## Admin certificate
 
 Issue a Let's Encrypt certificate for the GUI domain under **Settings → GUI certificate**. Admin domains come from `server.admin_hosts`; local IPs and `localhost` are served by a self-signed bootstrap certificate so the GUI is reachable right after installation.

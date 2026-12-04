@@ -75,6 +75,18 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - Bestehende manuelle PEMs in PostgreSQL werden beim Start automatisch dorthin migriert; die PEM-Spalten werden erst nach erfolgreichem Schreiben geleert.
 - Let's-Encrypt-Zertifikate bleiben in der DB und im certmagic-ACME-Verzeichnis `/var/lib/bastion/certs/acme`.
 
+## Ablauf-Benachrichtigungen
+
+Bastion kann vor ablaufenden Zertifikaten per E-Mail warnen. Die Einstellungen liegen unter **Settings → Benachrichtigungen**.
+
+- **SMTP global (Superadmin):** Server, Port, Verschlüsselung (STARTTLS, implizites TLS, keine), Benutzername, Passwort, Absender, Fallback-Empfänger, Standard-Schwelle und ob selbstsignierte Zertifikate einbezogen werden.
+- **Pro Tenant:** Benachrichtigungen an/aus, bis zu 20 Empfänger, Schwelle **10–40 Tage** vor Ablauf.
+- **Fallback:** Hat ein Zertifikat keinen Tenant oder keine Tenant-Empfänger, gilt die E-Mail des Zertifikats bzw. die globalen Fallback-Empfänger.
+- Der Check läuft beim Start und danach alle **6 Stunden**; pro Zertifikat und Ablaufdatum wird genau eine Mail gesendet (Dedupe in `certificate_notices`).
+- Selbstsignierte Zertifikate sind standardmäßig ausgenommen.
+- **Test senden** und **Jetzt prüfen** stehen im Superadmin-Bereich zur Verfügung.
+- SMTP-Zugangsdaten liegen in `/var/lib/bastion/settings.json` (Dateirechte `0600`); das Passwort wird über die API nie zurückgegeben.
+
 ## Admin-Zertifikat
 
 Für die GUI-Domain kannst du unter **Settings → GUI-Zertifikat** ein Let's-Encrypt-Zertifikat ausstellen. Die Admin-Domains kommen aus `server.admin_hosts`; zusätzlich werden lokale IPs und `localhost` mit einem selbstsignierten Bootstrap-Zertifikat bedient, damit die GUI nach der Installation erreichbar ist.
