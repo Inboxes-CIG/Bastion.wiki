@@ -143,6 +143,39 @@ Ist **Force HTTPS** für eine Site oder ein Template aktiv (Default), werden HTT
 
 Admin-Hosts und IP-Adressen werden **immer** auf HTTPS umgeleitet, unabhängig von der Site-Einstellung.
 
+## HTTP-Methoden
+
+Unter **Site → HTTP** bzw. **Template → HTTP** und in jeder Location lässt sich eine Allowlist setzen:
+
+- **Alle Methoden** (Default)
+- **Nur ausgewählte Methoden:** GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS
+- **Inherit** (Site/Location): Wert vom Template bzw. von der Site übernehmen
+
+Nicht erlaubte Methoden beantwortet Bastion mit `405 Method Not Allowed` und einem `Allow`-Header. `HEAD` ist automatisch erlaubt, wenn `GET` erlaubt ist. Location-Regeln überschreiben die Site, diese das Template.
+
+## Weiterleitungen
+
+Unter **Site → Weiterleitungen** und in der Location:
+
+- **Prefix** oder **Exakt** als Treffer
+- Ziel als relativer Pfad (`/neu`) oder absolute `http(s)`-URL
+- Status `301`, `302`, `307`, `308`
+- **Pfad beibehalten** hängt den Rest des Pfads an das Ziel
+- **Query beibehalten** übernimmt die ursprüngliche Query
+
+Der längste passende Prefix gewinnt. Location-Weiterleitungen ersetzen die der Site. Weiterleitungen werden nach den Sicherheitsprüfungen und vor Auth/Cache/Upstream ausgewertet. Selbst-Schleifen werden beim Speichern abgelehnt.
+
+## Wartungsmodus
+
+Unter **Site → Wartung**:
+
+- Wartungsmodus an/aus
+- **Retry-After** in Sekunden (1–86400)
+- Eigene HTML-Seite; leer = eingebaute Standardseite
+- Platzhalter `{{site}}` und `{{retry_after}}`
+
+Antwort ist `503 Service Unavailable` mit `Retry-After` und `Cache-Control: no-store`. Die globale Allowlist und die Site-IP-Allowlist werden weiterhin durchgelassen. Wartung hat Vorrang vor Redirects, Auth, Cache und Upstream; Blacklist/CrowdSec/WAF bleiben vorgeschaltet.
+
 ## Statistik (Sites → Statistik)
 
 Die Seite **Statistik** (Seitenleiste unter *Sites*) zeigt je Site eine Kachel mit:

@@ -143,6 +143,39 @@ If **Force HTTPS** is enabled for a site or template (default), HTTP requests ar
 
 Admin hosts and IP addresses are **always** redirected to HTTPS, regardless of the site setting.
 
+## HTTP methods
+
+Under **Site → HTTP**, **Template → HTTP** and in every location you can set an allowlist:
+
+- **All methods** (default)
+- **Selected methods only:** GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS
+- **Inherit** (site/location): use the template or site value
+
+Disallowed methods receive `405 Method Not Allowed` with an `Allow` header. `HEAD` is allowed automatically when `GET` is allowed. Location rules override the site, which overrides the template.
+
+## Redirects
+
+Under **Site → Redirects** and in a location:
+
+- **Prefix** or **Exact** matching
+- Target as a relative path (`/new`) or an absolute `http(s)` URL
+- Status `301`, `302`, `307`, `308`
+- **Preserve path** appends the remaining path to the target
+- **Preserve query** keeps the original query string
+
+The longest matching prefix wins. Location redirects replace the site redirects. Redirects are evaluated after security checks and before auth/cache/upstream. Self-loops are rejected when saving.
+
+## Maintenance mode
+
+Under **Site → Maintenance**:
+
+- Maintenance on/off
+- **Retry-After** in seconds (1–86400)
+- Custom HTML page; empty = built-in default page
+- Placeholders `{{site}}` and `{{retry_after}}`
+
+The response is `503 Service Unavailable` with `Retry-After` and `Cache-Control: no-store`. The global allowlist and site IP allowlist still pass through. Maintenance takes precedence over redirects, auth, cache and upstream; blacklist/CrowdSec/WAF checks stay in front.
+
 ## Statistics (Sites → Statistics)
 
 The **Statistics** page (sidebar under *Sites*) renders one tile per site with:
