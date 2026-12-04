@@ -28,7 +28,20 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - Erneuerung: Beim Start und danach alle **12 Stunden** prüft Bastion Zertifikate, die in **30 Tagen** ablaufen, und erneuert sie automatisch.
 - ACME-Storage: `/var/lib/bastion/certs/acme`
 
+## Selbstsignierte Zertifikate
+
+**Certificates → Selbstsigniert erstellen** oder in einer Site unter **TLS & Zertifikat → Self-Signed erstellen**.
+
+- Domainliste (Primary + Aliase) wird als SAN übernommen.
+- Gültigkeit 1–3650 Tage (Default 365).
+- Schlüsseltyp ECDSA P-256 (Default), RSA 2048 oder RSA 4096.
+- Ablage wie manuelle Zertifikate unter `/var/lib/bastion/certs/manual/<uuid>/`.
+- Browser stufen die Zertifikate als nicht vertrauenswürdig ein; nur für interne Tests oder Upstreams geeignet.
+- Beim Erstellen für eine Site wird das Zertifikat direkt der Site zugewiesen.
+
 ## Manueller Upload
+
+- Optional: **CSR** (Certificate Signing Request) als PEM hinterlegen; wird nur aufbewahrt und nicht für TLS verwendet.
 
 **Certificates → Upload**
 
@@ -49,13 +62,16 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - **Zertifikat ersetzen:** Certificate PEM und Private Key PEM beide ausfüllen; leer lassen heißt unverändert. Beide Felder werden gemeinsam validiert und atomar geschrieben.
 - Bei Let's-Encrypt-Zertifikaten ist die Domain durch das Zertifikat vorgegeben.
 
+- **CSR:** vorhandenen CSR herunterladen; ein neuer CSR ersetzt den gespeicherten. Leer lassen = unverändert.
+
 ## Dateiablage
 
 - Manuelle Zertifikate liegen unter `/var/lib/bastion/certs/manual/<uuid>/`:
   - `cert.pem`
   - `key.pem`
   - `meta.json`
-- Rechte: Verzeichnis `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`.
+  - `csr.pem` (optional, nur bei manuellen Zertifikaten)
+- Rechte: Verzeichnis `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`, `csr.pem` `0644`.
 - Bestehende manuelle PEMs in PostgreSQL werden beim Start automatisch dorthin migriert; die PEM-Spalten werden erst nach erfolgreichem Schreiben geleert.
 - Let's-Encrypt-Zertifikate bleiben in der DB und im certmagic-ACME-Verzeichnis `/var/lib/bastion/certs/acme`.
 

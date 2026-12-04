@@ -28,7 +28,20 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - Renewal: on startup and every **12 hours**, certificates expiring within **30 days** are renewed.
 - ACME storage: `/var/lib/bastion/certs/acme`
 
+## Self-signed certificates
+
+**Certificates → Create self-signed** or in a site under **TLS & certificate → Create self-signed**.
+
+- Domain list (primary + aliases) becomes the SANs.
+- Validity 1–3650 days (default 365).
+- Key type ECDSA P-256 (default), RSA 2048 or RSA 4096.
+- Stored like manual certificates under `/var/lib/bastion/certs/manual/<uuid>/`.
+- Browsers treat these certificates as untrusted; use only for internal tests or upstreams.
+- When created for a site, the certificate is assigned to that site automatically.
+
 ## Manual upload
+
+- Optional: store a **CSR** (certificate signing request) PEM; it is kept for later renewals and not used for TLS.
 
 **Certificates → Upload**
 
@@ -49,13 +62,16 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - **Replace certificate:** fill in both certificate PEM and private key PEM; leave both empty to keep them unchanged. Both are validated and written atomically.
 - For Let's Encrypt certificates the domain is defined by the certificate.
 
+- **CSR:** download the stored CSR; a new CSR replaces it. Leave empty = unchanged.
+
 ## File storage
 
 - Manual certificates live under `/var/lib/bastion/certs/manual/<uuid>/`:
   - `cert.pem`
   - `key.pem`
   - `meta.json`
-- Permissions: directory `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`.
+  - `csr.pem` (optional, manual certificates only)
+- Permissions: directory `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`, `csr.pem` `0644`.
 - Existing manual PEMs in PostgreSQL are migrated there on startup; the PEM columns are cleared only after a successful write.
 - Let's Encrypt certificates remain in the DB and in certmagic's ACME directory `/var/lib/bastion/certs/acme`.
 
