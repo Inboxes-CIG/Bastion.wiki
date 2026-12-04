@@ -176,6 +176,18 @@ Under **Site → Maintenance**:
 
 The response is `503 Service Unavailable` with `Retry-After` and `Cache-Control: no-store`. The global allowlist and site IP allowlist still pass through. Maintenance takes precedence over redirects, auth, cache and upstream; blacklist/CrowdSec/WAF checks stay in front.
 
+## Bot management
+
+Under **Site → Bots**, **Template → Security** and in every location:
+
+- **Off** (default)
+- **Allowlist:** only allow selected bots; all other detected bots are silently blocked with `444`
+- **Blocklist:** block selected bots
+- The catalog covers search engines, AI crawlers, SEO, social, monitoring and security scanners.
+- **rDNS verification:** Googlebot, Bingbot, Applebot and Amazonbot are checked via forward-confirmed rDNS. Mismatch → `bot_spoof` (`444`); DNS failure → fail open.
+- **Exempt allowlisted bots:** allowlisted bots are not counted by rate limiting or bad behavior.
+- Blocked bots appear in the access log as `bot_block` or `bot_spoof` with status `444`.
+
 ## Statistics (Sites → Statistics)
 
 The **Statistics** page (sidebar under *Sites*) renders one tile per site with:

@@ -176,6 +176,18 @@ Unter **Site → Wartung**:
 
 Antwort ist `503 Service Unavailable` mit `Retry-After` und `Cache-Control: no-store`. Die globale Allowlist und die Site-IP-Allowlist werden weiterhin durchgelassen. Wartung hat Vorrang vor Redirects, Auth, Cache und Upstream; Blacklist/CrowdSec/WAF bleiben vorgeschaltet.
 
+## Bot-Management
+
+Unter **Site → Bots**, **Template → Sicherheit** und in jeder Location:
+
+- **Aus** (Default)
+- **Allowlist:** nur ausgewählte Bots erlauben; alle anderen erkannten Bots werden still mit `444` blockiert
+- **Blocklist:** ausgewählte Bots blockieren
+- Der Katalog umfasst Suche, KI-Crawler, SEO, Social, Monitoring und Security-Scanner.
+- **rDNS-Verifikation:** Googlebot, Bingbot, Applebot und Amazonbot werden per Forward-Confirmed-rDNS geprüft. Mismatch → `bot_spoof` (`444`); DNS-Fehler → fail open.
+- **Allowlistete Bots ausnehmen:** allowlistete Bots werden nicht von Rate Limit und Bad Behavior gezählt.
+- Blockierte Bots erscheinen im Access-Log mit `bot_block` bzw. `bot_spoof` und Status `444`.
+
 ## Statistik (Sites → Statistik)
 
 Die Seite **Statistik** (Seitenleiste unter *Sites*) zeigt je Site eine Kachel mit:
