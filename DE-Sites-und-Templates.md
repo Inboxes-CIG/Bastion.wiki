@@ -190,7 +190,7 @@ Unter **Site → Bots**, **Template → Sicherheit** und in jeder Location:
 
 ## Statistik (Sites → Statistik)
 
-Die Seite **Statistik** (Seitenleiste unter *Sites*) zeigt je Site eine Kachel mit:
+Die Seite **Statistik** (Seitenleiste unter *Sites*) hat die Tabs **Übersicht** und **Top-IPs & Agents**. Die Übersicht zeigt je Site eine Kachel mit:
 
 - Zugriffen, Blocks und Blockrate im gewählten Zeitraum
 - Statusverteilung (2xx/3xx/4xx/5xx)
@@ -199,6 +199,17 @@ Die Seite **Statistik** (Seitenleiste unter *Sites*) zeigt je Site eine Kachel m
 Suche nach Site- oder **Alias-Domain** filtert die Kacheln; angezeigt wird immer die Haupt-Domain. Status und Blockgründe erscheinen als Tabelle mit wechselnden Zeilenfarben.
 
 Zeitraum wählbar: **letzte 24 Stunden**, **letzte 7 Tage**, **letzte 30 Tage** und **Gesamt** (gesamter Aufbewahrungszeitraum der Logs). Nicht-Superadmins sehen nur die Sites ihres Tenants. Datenquelle sind die Tages-Logs unter `/var/lib/bastion/logs`, nicht nur der RAM-Puffer.
+
+### Top-IPs & Agents
+
+Der Tab **Top-IPs & Agents** auf der Statistik-Seite zeigt:
+
+- Top blockierte IPs mit Anzahl, Blockgründen und letztem Zugriff
+- Top erlaubte IPs
+- Top Agents/Bots; bekannte Bots werden über den Bot-Katalog erkannt, sonst wird der User-Agent gekürzt angezeigt
+- Filter: Zeitraum (1h/24h/7d/30d), Site, IP-Suche, Agent-Suche und Limit (10/25/50)
+
+Die Auswertung liest die Access-Logs und cached das Ergebnis 30 Sekunden. Tenant-Admins sehen nur die Domains ihres Tenants; die API ist `GET /api/v1/stats/top`.
 
 ## Löschen, Deaktivieren und Cache
 

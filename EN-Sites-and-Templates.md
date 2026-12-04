@@ -190,7 +190,7 @@ Under **Site → Bots**, **Template → Security** and in every location:
 
 ## Statistics (Sites → Statistics)
 
-The **Statistics** page (sidebar under *Sites*) renders one tile per site with:
+The **Statistics** page (sidebar under *Sites*) has the tabs **Overview** and **Top IPs & agents**. The overview renders one tile per site with:
 
 - requests, blocks and block rate for the selected range
 - status distribution (2xx/3xx/4xx/5xx)
@@ -199,6 +199,17 @@ The **Statistics** page (sidebar under *Sites*) renders one tile per site with:
 Searching by site or **alias domain** filters the tiles; the primary domain is always shown. Status and block reasons are rendered as a table with alternating row colors.
 
 Ranges: **last 24 hours**, **last 7 days**, **last 30 days** and **all time** (full log retention). Non-superadmins only see their tenant's sites. Data comes from the daily logs in `/var/lib/bastion/logs`, not just the RAM buffer.
+
+### Top IPs & agents
+
+The **Top IPs & agents** tab on the statistics page shows:
+
+- Top blocked IPs with count, block reasons and last seen time
+- Top allowed IPs
+- Top agents/bots; known bots are detected via the bot catalog, otherwise the user agent is shown truncated
+- Filters: time range (1h/24h/7d/30d), site, IP search, agent search and limit (10/25/50)
+
+The analysis reads the access logs and caches the result for 30 seconds. Tenant admins only see their tenant's domains; the API is `GET /api/v1/stats/top`.
 
 ## Delete, disable and cache
 
