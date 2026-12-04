@@ -39,7 +39,7 @@ Verhalten:
 
 ## Externe Blocklisten
 
-Unter **IP-Listen → Externe Blocklisten** können vordefinierte Remote-Feeds aktiviert werden. Alle Presets sind **standardmäßig deaktiviert**. `!!` markiert Listen mit Lizenz- oder Kommerz-Hinweis; die Erklärung steht direkt an der Liste.
+Im Tab **Externe Blocklisten** der Seite **IP-Listen** können vordefinierte Remote-Feeds aktiviert werden. Alle Presets sind **standardmäßig deaktiviert**. `!!` markiert Listen mit Lizenz- oder Kommerz-Hinweis; die Erklärung steht direkt an der Liste.
 
 | Preset | Lizenz / Hinweis |
 |---|---|

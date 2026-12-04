@@ -206,7 +206,8 @@ Der Tab **Top-IPs & Agents** auf der Statistik-Seite zeigt:
 
 - Top blockierte IPs mit Anzahl, Blockgründen und letztem Zugriff
 - Top erlaubte IPs
-- Top Agents/Bots; bekannte Bots werden über den Bot-Katalog erkannt, sonst wird der User-Agent gekürzt angezeigt
+- **Top Agents:** Browser und Werkzeuge mit normalisierten Labels (z. B. `Chrome 157 · Windows`, `curl 8`)
+- **Top Bots:** bekannter Bot-Katalog plus unbekannte Bot-User-Agents, getrennt von den Agents
 - Filter: Zeitraum (1h/24h/7d/30d), Site, IP-Suche, Agent-Suche und Limit (10/25/50)
 
 Die Auswertung liest die Access-Logs und cached das Ergebnis 30 Sekunden. Tenant-Admins sehen nur die Domains ihres Tenants; die API ist `GET /api/v1/stats/top`.

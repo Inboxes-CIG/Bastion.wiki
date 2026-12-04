@@ -39,7 +39,7 @@ Behavior:
 
 ## External blocklists
 
-Under **IP Lists → External blocklists** you can enable predefined remote feeds. All presets are **disabled by default**. `!!` marks feeds with a license/commercial-use note; the explanation is shown next to the feed.
+In the **External blocklists** tab of the **IP lists** page you can enable predefined remote feeds. All presets are **disabled by default**. `!!` marks feeds with a license/commercial-use note; the explanation is shown next to the feed.
 
 | Preset | License / note |
 |---|---|
