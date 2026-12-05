@@ -178,7 +178,7 @@ The response is `503 Service Unavailable` with `Retry-After` and `Cache-Control:
 
 ## Bot management
 
-Under **Site → Bots**, **Template → Security** and in every location:
+Under **Site → Bots**, **Template → Bots** and in every location:
 
 - **Off** (default)
 - **Allowlist:** only allow selected bots; all other detected bots are silently blocked with `444`
@@ -187,10 +187,12 @@ Under **Site → Bots**, **Template → Security** and in every location:
 - **rDNS verification:** Googlebot, Bingbot, Applebot and Amazonbot are checked via forward-confirmed rDNS. Mismatch → `bot_spoof` (`444`); DNS failure → fail open.
 - **Exempt allowlisted bots:** allowlisted bots are not counted by rate limiting or bad behavior.
 - Blocked bots appear in the access log as `bot_block` or `bot_spoof` with status `444`.
+- **Custom bots:** per template/site/location you can define rules with a name, user-agent substring and action `allow`/`block`. They are evaluated before the catalog.
+- In the template editor, **Bots** and **Filters** have their own tabs.
 
 ## Statistics (Sites → Statistics)
 
-The **Statistics** page (sidebar under *Sites*) has the tabs **Overview** and **Top IPs & agents**. The overview renders one tile per site with:
+The **Statistics** page (sidebar under *Sites*) has the tabs **Top IPs & agents** (first) and **Overview**. The overview renders one tile per site with:
 
 - requests, blocks and block rate for the selected range
 - status distribution (2xx/3xx/4xx/5xx)
@@ -198,7 +200,7 @@ The **Statistics** page (sidebar under *Sites*) has the tabs **Overview** and **
 
 Searching by site or **alias domain** filters the tiles; the primary domain is always shown. Status and block reasons are rendered as a table with alternating row colors.
 
-Ranges: **last 24 hours**, **last 7 days**, **last 30 days** and **all time** (full log retention). Non-superadmins only see their tenant's sites. Data comes from the daily logs in `/var/lib/bastion/logs`, not just the RAM buffer.
+Ranges: **last 24 hours**, **last 7 days**, **last 30 days** and **all time** (full log retention). Non-superadmins only see their tenant's sites. Data comes from the daily logs in `/var/lib/bastion/logs`, not just the RAM buffer. The overview shows at most **10 sites per page**; page changes load the next page server-side and the aggregation is cached for 30 seconds.
 
 ### Top IPs & agents
 

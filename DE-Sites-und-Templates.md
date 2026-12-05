@@ -178,7 +178,7 @@ Antwort ist `503 Service Unavailable` mit `Retry-After` und `Cache-Control: no-s
 
 ## Bot-Management
 
-Unter **Site → Bots**, **Template → Sicherheit** und in jeder Location:
+Unter **Site → Bots**, **Template → Bots** und in jeder Location:
 
 - **Aus** (Default)
 - **Allowlist:** nur ausgewählte Bots erlauben; alle anderen erkannten Bots werden still mit `444` blockiert
@@ -187,10 +187,12 @@ Unter **Site → Bots**, **Template → Sicherheit** und in jeder Location:
 - **rDNS-Verifikation:** Googlebot, Bingbot, Applebot und Amazonbot werden per Forward-Confirmed-rDNS geprüft. Mismatch → `bot_spoof` (`444`); DNS-Fehler → fail open.
 - **Allowlistete Bots ausnehmen:** allowlistete Bots werden nicht von Rate Limit und Bad Behavior gezählt.
 - Blockierte Bots erscheinen im Access-Log mit `bot_block` bzw. `bot_spoof` und Status `444`.
+- **Eigene Bots:** pro Template/Site/Location lassen sich Regeln mit Name, User-Agent-Teilstring und Aktion `allow`/`block` definieren. Sie werden vor dem Katalog ausgewertet.
+- Im Template-Editor haben **Bots** und **Filter** eigene Reiter.
 
 ## Statistik (Sites → Statistik)
 
-Die Seite **Statistik** (Seitenleiste unter *Sites*) hat die Tabs **Übersicht** und **Top-IPs & Agents**. Die Übersicht zeigt je Site eine Kachel mit:
+Die Seite **Statistik** (Seitenleiste unter *Sites*) hat die Tabs **Top-IPs & Agents** (zuerst) und **Übersicht**. Die Übersicht zeigt je Site eine Kachel mit:
 
 - Zugriffen, Blocks und Blockrate im gewählten Zeitraum
 - Statusverteilung (2xx/3xx/4xx/5xx)
@@ -198,7 +200,7 @@ Die Seite **Statistik** (Seitenleiste unter *Sites*) hat die Tabs **Übersicht**
 
 Suche nach Site- oder **Alias-Domain** filtert die Kacheln; angezeigt wird immer die Haupt-Domain. Status und Blockgründe erscheinen als Tabelle mit wechselnden Zeilenfarben.
 
-Zeitraum wählbar: **letzte 24 Stunden**, **letzte 7 Tage**, **letzte 30 Tage** und **Gesamt** (gesamter Aufbewahrungszeitraum der Logs). Nicht-Superadmins sehen nur die Sites ihres Tenants. Datenquelle sind die Tages-Logs unter `/var/lib/bastion/logs`, nicht nur der RAM-Puffer.
+Zeitraum wählbar: **letzte 24 Stunden**, **letzte 7 Tage**, **letzte 30 Tage** und **Gesamt** (gesamter Aufbewahrungszeitraum der Logs). Nicht-Superadmins sehen nur die Sites ihres Tenants. Datenquelle sind die Tages-Logs unter `/var/lib/bastion/logs`, nicht nur der RAM-Puffer. Die Übersicht zeigt maximal **10 Sites pro Seite**; Seitenwechsel laden die nächste Seite serverseitig nach, die Aggregation wird 30 Sekunden gecacht.
 
 ### Top-IPs & Agents
 
