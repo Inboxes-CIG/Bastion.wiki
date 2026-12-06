@@ -17,6 +17,7 @@ server:
   admin_hosts: []            # z. B. ["bastion.example.com"]; leer = localhost (IPs sind immer Admin-Hosts)
   cors_origins: []           # CORS nur für diese Origins zulassen (Standard: keine)
   http3: true
+  trusted_proxies: []        # IPs/CIDRs vertrauenswürdiger L7-Proxies; Loopback ist immer vertraut
 
 database:
   url: "postgres://waf:PASSWORT@localhost:5432/waf?sslmode=disable"
@@ -66,6 +67,7 @@ security:
 - **`server.api_addr`** bindet die API standardmäßig an `127.0.0.1:8080` – von außen nicht erreichbar. Die GUI nutzt `/api/` über den Admin-Host auf 443.
 - **`server.admin_hosts`**: Ist die Liste leer, gilt `localhost`; **jede IP-Adresse** gilt zusätzlich automatisch als Admin-Host.
 - **`server.cors_origins`**: Leere Liste = keine Cross-Origin-Requests erlaubt; die GUI ist same-origin.
+- **`server.trusted_proxies`**: Nur wenn der direkte Peer hier (oder Loopback) liegt, werden `X-Forwarded-For`/`X-Real-IP` ausgewertet. Dabei gewinnt der rechteste nicht vertrauenswürdige Hop. Bei Direktbetrieb leer lassen, sonst kann jeder Client seine IP fälschen.
 - **`cache.json`** (`/var/lib/bastion/cache.json`) überschreibt die Cache-Werte aus `config.yaml`, sobald du sie in der GUI änderst.
 - **`auth.jwt_secret`** signiert alle Tokens; **`auth.session_secret`** verschlüsselt MFA-Secrets. Eine Änderung von `jwt_secret` meldet alle Benutzer ab; eine Änderung von `session_secret` macht neu angelegte MFA-Secrets unlesbar (ältere, mit `jwt_secret` verschlüsselte Secrets bleiben lesbar).
 - **Secrets** werden vom Installer auch in `/etc/bastion/.secrets.env` abgelegt (0600).
@@ -163,6 +165,7 @@ Die Datenbank wird beim Start automatisch migriert (`AutoMigrate`).
 
 - API bindet standardmäßig an `127.0.0.1:8080` – nicht öffentlich; GUI läuft über den Admin-Host auf 443
 - GUI nur über HTTPS und idealerweise eine eigene Admin-Domain (`admin_hosts`); Admin-HTTP antwortet immer mit `301`
+- **Client-IP:** Forwarding-Header werden nur von Loopback bzw. `server.trusted_proxies` akzeptiert; direkte Clients werden immer mit ihrer Peer-IP ausgewertet. Das gilt auch für API-Key-IP-Regeln und den Admin-Schutz.
 - MFA für alle GUI-Benutzer aktivieren; Deaktivierung erfordert Passwort
 - Login-Lockout (3 Versuche/10 min pro IP+E-Mail), Refresh-Rotation mit Diebstahl-Erkennung, Reauth für sensible Benutzeränderungen
 - GUI-Zugriffsschutz (eigene IP-Listen + GeoIP) unter Settings → GUI-Security; Loopback bleibt immer erlaubt

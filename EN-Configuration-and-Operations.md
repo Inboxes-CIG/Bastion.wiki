@@ -17,6 +17,7 @@ server:
   admin_hosts: []            # e.g. ["bastion.example.com"]; empty = localhost (IPs are always admin hosts)
   cors_origins: []           # allow CORS only for these origins (default: none)
   http3: true
+  trusted_proxies: []        # IPs/CIDRs of trusted L7 proxies; loopback is always trusted
 
 database:
   url: "postgres://waf:PASSWORD@localhost:5432/waf?sslmode=disable"
@@ -66,6 +67,7 @@ security:
 - **`server.api_addr`** binds the API to `127.0.0.1:8080` by default – unreachable from outside. The GUI uses `/api/` through the admin host on 443.
 - **`server.admin_hosts`**: if empty, `localhost` applies; **every IP address** is also an admin host automatically.
 - **`server.cors_origins`**: an empty list allows no cross-origin requests; the GUI is same-origin.
+- **`server.trusted_proxies`**: only when the direct peer is listed here (or is loopback) are `X-Forwarded-For`/`X-Real-IP` evaluated; the right-most untrusted hop wins. Leave empty for direct deployments, otherwise any client can spoof its IP.
 - **`cache.json`** (`/var/lib/bastion/cache.json`) overrides the cache values from `config.yaml` once you change them in the GUI.
 - **`auth.jwt_secret`** signs all tokens; **`auth.session_secret`** encrypts MFA secrets. Changing `jwt_secret` logs everyone out; changing `session_secret` makes newly created MFA secrets unreadable (older secrets encrypted with `jwt_secret` remain readable).
 - **Secrets** are also stored in `/etc/bastion/.secrets.env` (0600) by the installer.
@@ -164,6 +166,7 @@ The database is migrated automatically on startup (`AutoMigrate`).
 
 - The API binds to `127.0.0.1:8080` by default – not public; the GUI runs on the admin host over 443
 - Serve the GUI only over HTTPS and preferably a dedicated admin domain (`admin_hosts`); admin HTTP always answers `301`
+- **Client IP:** forwarding headers are accepted only from loopback or `server.trusted_proxies`; direct clients are always evaluated with their peer IP. This also applies to API-key IP rules and the admin guard.
 - Enable MFA for all GUI users; disabling it requires the password
 - Login lockout (3 attempts/10 min per IP+email), refresh rotation with theft detection, re-auth for sensitive user changes
 - GUI access control (dedicated IP lists + GeoIP) under Settings → GUI-Security; loopback is always allowed
