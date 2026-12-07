@@ -62,7 +62,7 @@ JSONL-Felder:
 - GUI-/Bastion-Requests sind standardmäßig ausgeblendet; Haken **Bastion-/GUI-Logs ausblenden** entfernen, um sie anzuzeigen
 - Jede Instanz setzt `worker` (`server.worker_name`, Standard Hostname). Die Log-Tabelle hat eine Spalte **Worker**.
 - Auf dem Master werden die eigenen Logs direkt nach `logs/aggregated` geschrieben; Worker senden ihre JSONL-Zeilen per rsyslog an **5140/tcp**. Datei-Ansicht, Historie und Statistik auf dem Master enthalten daher alle Worker. Ein Worker ohne gemeinsamen Speicher sieht nur seine lokalen Logs.
-- Die Live-Konsole zeigt immer nur die Requests der Instanz, auf der sie geöffnet wird; die persistierte Historie auf dem Master ist vollständig.
+- Auf dem Master speist ein Tailer die Aggregat-Datei in den Live-Puffer: Live-Konsole und Standard-Logansicht zeigen auch die Requests aller Worker (kurze Verzögerung durch rsyslog/Datei-Tail). Auf einem Worker zeigt die Live-Konsole nur dessen lokale Requests.
 - `logging.aggregate_dir` steuert den Aggregat-Pfad (nur Master).
 
 ### Logs

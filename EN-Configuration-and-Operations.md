@@ -162,7 +162,7 @@ sudo tar -czf /root/bastion-files-$(date +%F).tar.gz /etc/bastion /var/lib/basti
 - Initially every instance may do everything. The database uses `worker_locks` to decide which instance runs recurring jobs.
 - Certificates (manual and self-signed too) live entirely in PostgreSQL and every worker reloads them every 60 seconds. A certificate issued on any worker is available on all workers within a minute.
 - Let's Encrypt: every worker can issue and renew. The ACME account, HTTP-01 challenge tokens and locks live in the DB (`acme_objects`, `acme_locks`); the distributed challenge can be answered by any worker. No shared filesystem is needed.
-- Access logs: the master writes its own requests directly to `logs/aggregated`; workers forward their local JSONL lines via rsyslog to the master's **5140/tcp**. History and statistics on the master cover all workers (field `worker`). A worker without shared storage only sees its local logs; the live console is per instance.
+- Access logs: the master writes its own requests directly to `logs/aggregated`; workers forward their local JSONL lines via rsyslog to the master's **5140/tcp**. History, statistics, the log table and the live console on the master cover all workers (field `worker`, short delay from rsyslog/file tailing). A worker only sees its own local logs.
 - Settings changes are reloaded from the database by every worker every 30 seconds.
 - Worker list: **Settings → Backup & Worker** (online/offline, last heartbeat).
 - `server.master: false` on workers; `server.worker_name` sets the display name.
