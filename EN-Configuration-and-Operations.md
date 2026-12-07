@@ -127,13 +127,15 @@ bastion-backup-YYYY-MM-DD-HHMM.tar.gz
 Contents:
 
 1. `db.sql` – full PostgreSQL dump (certificates, users, sites, settings, worker state)
-2. `/etc/bastion` (config + secrets)
+2. `/etc/bastion` (config + secrets; copies of `postgresql.conf` and `pg_hba.conf` are kept under `postgresql/`)
 3. `/var/lib/bastion/certs` (legacy ACME files; active ACME objects live in the DB)
 4. `/var/lib/bastion/blocklists`
 5. `good-actors.yaml` and `cache.json` when present
 
 Not included: the GeoIP database (downloaded again) and access logs
 (`/var/lib/bastion/logs`).
+
+> PostgreSQL's own configuration lives in `/etc/postgresql/18/main/` and is not written back automatically. After a restore, copy the files from `/etc/bastion/postgresql/` to `/etc/postgresql/18/main/` and restart PostgreSQL.
 
 ```sh
 sudo /opt/bastion/bin/bastion backup list

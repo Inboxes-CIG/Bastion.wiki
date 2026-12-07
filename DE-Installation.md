@@ -62,6 +62,19 @@ sudo ./install.sh --worker \
 
 Ohne `--db-url`/`--master` fragt der Installer interaktiv. Die GUI ist auf jedem Worker unter der jeweiligen Adresse erreichbar; alle Worker lesen und schreiben dieselbe Datenbank. Jeder Worker kann Let's-Encrypt-Zertifikate ausstellen und erneuern; ACME-Konto und Challenge-Tokens liegen in der gemeinsamen Datenbank.
 
+### Bestehende Instanz zum Worker umstellen
+
+Bei einer vorhandenen `config.yaml` behält der Installer die Konfiguration bei. Für die Umstellung eines bisherigen Masters:
+
+1. Lokale DB, Konfiguration, Secrets und Zertifikate sichern.
+2. In `/etc/bastion/config.yaml` die `database.url` auf die Master-DB setzen (bei IPv6 in eckigen Klammern, z. B. `postgres://waf:PASSWORT@[2001:db8::1]:5432/waf?sslmode=require`) und `auth.jwt_secret`/`auth.session_secret` vom Master übernehmen.
+3. `server.master: false` und `server.worker_name` ergänzen.
+4. Den bisherigen Aggregat-Ordner (`/var/lib/bastion/logs/aggregated`) und alte lokale Access-Logs aus dem `imfile`-Pfad verschieben, damit keine Historie erneut an den Master gesendet wird.
+5. Den Installer mit `--worker`, `--db-url`, `--master` und `--secrets-file` ausführen.
+6. Lokales PostgreSQL deaktivieren (`systemctl disable --now postgresql`) und die `postgresql.service`-Abhängigkeit aus der systemd-Unit entfernen (der aktuelle Installer erledigt das im Worker-Modus).
+7. Auf dem Master Port **5432/tcp** und **5140/tcp** nur für die Worker-IP freigeben.
+
+
 ## Manuelle Installation
 
 1. Release-Tarball für deine Architektur herunterladen (`bastion_linux_amd64.tar.gz` oder `bastion_linux_arm64.tar.gz`).
