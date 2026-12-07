@@ -26,8 +26,8 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - Local/test domains are filtered out (`excluded` in the response).
 - **Wildcards** (`*.example.com`) are **not** possible via HTTP-01; use manual upload instead.
 - Renewal: on startup and every **12 hours**, certificates expiring within **30 days** are renewed.
-- ACME storage: `/var/lib/bastion/certs/acme`
-- **Multiple workers:** issuance and renewal run on the master only (`server.master: true`). HTTP-01 validation must therefore reach the master (configure DNS/load balancing accordingly); issued certificates are stored in the database and loaded by every worker within 60 seconds.
+- ACME storage: database (`acme_objects`); existing files under `/var/lib/bastion/certs/acme` are imported once on first start.
+- **Multiple workers:** every worker can issue and renew certificates. The ACME account, HTTP-01 challenge tokens and locks live in the shared database; any worker can answer another worker's challenge. The certificates themselves live in `certificates` and are loaded by every worker within 60 seconds.
 
 ## Self-signed certificates
 
@@ -73,11 +73,12 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - New certificates no longer use `certs/manual/<uuid>/`. On the first start of
   1.3.1, existing files are imported into the database once and the
   directories are removed.
-- Let's Encrypt certificates are stored in the database as well; certmagic's
-  ACME storage stays at `/var/lib/bastion/certs/acme` and is only needed on
-  the master.
-- Benefit: every worker can serve every certificate without a shared
-  filesystem.
+- Let's Encrypt certificates and ACME state live in the database:
+  certificates in `certificates`, the ACME account and challenge tokens in
+  `acme_objects`. The old files under `/var/lib/bastion/certs/acme` are
+  imported once on first start.
+- Benefit: every worker can issue/renew certificates and answer any HTTP-01
+  challenge without a shared filesystem.
 
 ## Expiry notifications
 

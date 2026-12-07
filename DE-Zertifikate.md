@@ -26,8 +26,8 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - Lokale/Test-Domains werden vorher aussortiert (`excluded` in der Antwort).
 - **Wildcards** (`*.example.com`) sind über HTTP-01 **nicht** möglich – dafür ist DNS-01 nötig. Nutze in diesem Fall den manuellen Upload.
 - Erneuerung: Beim Start und danach alle **12 Stunden** prüft Bastion Zertifikate, die in **30 Tagen** ablaufen, und erneuert sie automatisch.
-- ACME-Storage: `/var/lib/bastion/certs/acme`
-- **Mehrere Worker:** Ausstellung und Erneuerung laufen nur auf dem Master (`server.master: true`). Die HTTP-01-Validierung muss daher den Master erreichen (DNS/Load-Balancer entsprechend konfigurieren); die ausgestellten Zertifikate liegen in der Datenbank und werden von allen Workern innerhalb von 60 Sekunden geladen.
+- ACME-Speicher: Datenbank (`acme_objects`); bestehende Dateien unter `/var/lib/bastion/certs/acme` werden beim ersten Start einmalig importiert.
+- **Mehrere Worker:** Jeder Worker kann Zertifikate ausstellen und erneuern. ACME-Konto, HTTP-01-Challenge-Tokens und Locks liegen in der gemeinsamen Datenbank; jeder Worker kann die Challenge eines anderen beantworten. Die Zertifikate selbst liegen in `certificates` und werden von allen Workern innerhalb von 60 Sekunden geladen.
 
 ## Selbstsignierte Zertifikate
 
@@ -73,11 +73,12 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - Es gibt kein `certs/manual/<uuid>/` mehr für neue Zertifikate. Beim ersten
   Start von 1.3.1 werden bestehende Dateien einmalig in die Datenbank gelesen
   und die Verzeichnisse entfernt.
-- Let's-Encrypt-Zertifikate liegen ebenfalls in der Datenbank; der
-  certmagic-ACME-Speicher bleibt unter `/var/lib/bastion/certs/acme` und wird
-  nur auf dem Master benötigt.
-- Vorteil: Jeder Worker kann jedes Zertifikat ausliefern; ein gemeinsames
-  Dateisystem ist nicht nötig.
+- Let's-Encrypt-Zertifikate und der ACME-Status liegen in der Datenbank:
+  Zertifikate in `certificates`, ACME-Konto und Challenge-Tokens in
+  `acme_objects`. Die alten Dateien unter `/var/lib/bastion/certs/acme` werden
+  beim ersten Start einmalig importiert.
+- Vorteil: Jeder Worker kann Zertifikate ausstellen/erneuern und jede
+  HTTP-01-Challenge beantworten; ein gemeinsames Dateisystem ist nicht nötig.
 
 ## Ablauf-Benachrichtigungen
 

@@ -60,7 +60,7 @@ sudo ./install.sh --worker \
   --secrets-file /root/.secrets.env
 ```
 
-Without `--db-url`/`--master` the installer asks interactively. The GUI is available on every worker at its own address; all workers read and write the same database. Let's Encrypt issuance and renewal run on the master only (`server.master: true`).
+Without `--db-url`/`--master` the installer asks interactively. The GUI is available on every worker at its own address; all workers read and write the same database. Every worker can issue and renew Let's Encrypt certificates; the ACME account and challenge tokens live in the shared database.
 
 ## Manual install
 

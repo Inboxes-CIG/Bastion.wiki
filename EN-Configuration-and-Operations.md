@@ -19,7 +19,7 @@ server:
   http3: true
   trusted_proxies: []        # IPs/CIDRs of trusted L7 proxies; loopback is always trusted
   worker_name: ""           # empty = hostname; display name in the worker list and logs
-  master: true               # false on workers: no Let's Encrypt, no backup cron
+  master: true               # false on workers: no backup cron (LE runs on every worker)
 
 database:
   url: "postgres://waf:PASSWORD@localhost:5432/waf?sslmode=disable"
@@ -71,7 +71,7 @@ security:
 - **`server.admin_hosts`**: if empty, `localhost` applies; **every IP address** is also an admin host automatically.
 - **`server.cors_origins`**: an empty list allows no cross-origin requests; the GUI is same-origin.
 - **`server.trusted_proxies`**: only when the direct peer is listed here (or is loopback) are `X-Forwarded-For`/`X-Real-IP` evaluated; the right-most untrusted hop wins. Leave empty for direct deployments, otherwise any client can spoof its IP.
-- **`server.master`**: defaults to `true`. Set `false` on workers; Let's Encrypt issuance/renewal and the backup cron are skipped there. The GUI and all other features remain available.
+- **`server.master`**: defaults to `true`. Set `false` on workers; the backup cron is skipped there. Let's Encrypt runs on every worker. The GUI and all other features remain available.
 - **`server.worker_name`**: display name of the instance (default: hostname). Shown in the worker list and in the `worker` field of access/audit logs.
 - **`logging.aggregate_dir`**: present on the master; rsyslog collects every worker's access logs there. When the directory is absent (worker), the instance reads its local logs.
 - **Global settings** (SMTP, bad behavior, backup) live in the `system_settings` table; `/var/lib/bastion/settings.json` is imported once on first start and then removed.
@@ -128,7 +128,7 @@ Contents:
 
 1. `db.sql` – full PostgreSQL dump (certificates, users, sites, settings, worker state)
 2. `/etc/bastion` (config + secrets)
-3. `/var/lib/bastion/certs` (ACME storage; manual certificates live in the DB)
+3. `/var/lib/bastion/certs` (legacy ACME files; active ACME objects live in the DB)
 4. `/var/lib/bastion/blocklists`
 5. `good-actors.yaml` and `cache.json` when present
 
@@ -158,7 +158,8 @@ sudo tar -czf /root/bastion-files-$(date +%F).tar.gz /etc/bastion /var/lib/basti
 
 - A single instance is the normal case; additional workers are optional.
 - Initially every instance may do everything. The database uses `worker_locks` to decide which instance runs recurring jobs.
-- Certificates (manual and self-signed too) live entirely in PostgreSQL and every worker reloads them every 60 seconds. A certificate issued on the master is available on all workers within a minute. Let's Encrypt issuance/renewal stays on the master.
+- Certificates (manual and self-signed too) live entirely in PostgreSQL and every worker reloads them every 60 seconds. A certificate issued on any worker is available on all workers within a minute.
+- Let's Encrypt: every worker can issue and renew. The ACME account, HTTP-01 challenge tokens and locks live in the DB (`acme_objects`, `acme_locks`); the distributed challenge can be answered by any worker. No shared filesystem is needed.
 - Access logs: the master writes its own requests directly to `logs/aggregated`; workers forward their local JSONL lines via rsyslog to the master's **5140/tcp**. History and statistics on the master cover all workers (field `worker`). A worker without shared storage only sees its local logs; the live console is per instance.
 - Settings changes are reloaded from the database by every worker every 30 seconds.
 - Worker list: **Settings → Backup & Worker** (online/offline, last heartbeat).
