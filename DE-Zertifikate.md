@@ -64,16 +64,19 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 
 - **CSR:** vorhandenen CSR herunterladen; ein neuer CSR ersetzt den gespeicherten. Leer lassen = unverändert.
 
-## Dateiablage
+## Speicherung
 
-- Manuelle Zertifikate liegen unter `/var/lib/bastion/certs/manual/<uuid>/`:
-  - `cert.pem`
-  - `key.pem`
-  - `meta.json`
-  - `csr.pem` (optional, nur bei manuellen Zertifikaten)
-- Rechte: Verzeichnis `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`, `csr.pem` `0644`.
-- Bestehende manuelle PEMs in PostgreSQL werden beim Start automatisch dorthin migriert; die PEM-Spalten werden erst nach erfolgreichem Schreiben geleert.
-- Let's-Encrypt-Zertifikate bleiben in der DB und im certmagic-ACME-Verzeichnis `/var/lib/bastion/certs/acme`.
+- Manuelle und selbstsignierte Zertifikate liegen **vollständig in PostgreSQL**
+  (`certificates`): `cert_pem`, `key_pem`, optional `csr_pem`. Metadaten
+  (`issuer`, `not_before`, `not_after`, `source`) sind Spalten.
+- Es gibt kein `certs/manual/<uuid>/` mehr für neue Zertifikate. Beim ersten
+  Start von 1.3.1 werden bestehende Dateien einmalig in die Datenbank gelesen
+  und die Verzeichnisse entfernt.
+- Let's-Encrypt-Zertifikate liegen ebenfalls in der Datenbank; der
+  certmagic-ACME-Speicher bleibt unter `/var/lib/bastion/certs/acme` und wird
+  nur auf dem Master benötigt.
+- Vorteil: Jeder Worker kann jedes Zertifikat ausliefern; ein gemeinsames
+  Dateisystem ist nicht nötig.
 
 ## Ablauf-Benachrichtigungen
 
@@ -85,7 +88,7 @@ Bastion kann vor ablaufenden Zertifikaten per E-Mail warnen. Die Einstellungen l
 - Der Check läuft beim Start und danach alle **6 Stunden**; pro Zertifikat und Ablaufdatum wird genau eine Mail gesendet (Dedupe in `certificate_notices`).
 - Selbstsignierte Zertifikate sind standardmäßig ausgenommen.
 - **Test senden** und **Jetzt prüfen** stehen im Superadmin-Bereich zur Verfügung.
-- SMTP-Zugangsdaten liegen in `/var/lib/bastion/settings.json` (Dateirechte `0600`); das Passwort wird über die API nie zurückgegeben.
+- SMTP-Zugangsdaten liegen in der Tabelle `system_settings` (JSON); das Passwort wird über die API nie zurückgegeben.
 
 ## Admin-Zertifikat
 

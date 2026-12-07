@@ -19,7 +19,8 @@ Bastion schreibt zwei Formate:
 
 | Datei | Format |
 |---|---|
-| `/var/lib/bastion/logs/access-YYYY-MM-DD.jsonl` | ein JSON-Objekt pro Request |
+| `/var/lib/bastion/logs/access-YYYY-MM-DD.jsonl` | lokale Datei jeder Instanz (ein JSON-Objekt pro Request) |
+| `/var/lib/bastion/logs/aggregated/access-YYYY-MM-DD.jsonl` | Master: alle Worker zusammengeführt (rsyslog) |
 | `/var/lib/bastion/logs/access.log` | Combined Log Format (nginx-ähnlich) |
 
 JSONL-Felder:
@@ -42,7 +43,8 @@ JSONL-Felder:
   "user_agent": "…",
   "referer": "…",
   "proto": "HTTP/2.0",
-  "admin": false
+  "admin": false,
+  "worker": "tft"
 }
 ```
 
@@ -58,6 +60,10 @@ JSONL-Felder:
 - Das Feld `path` enthält den vollständigen Pfad **inklusive Query-String** (`/suche?q=…&page=2`); Fragmente (`#…`) werden nie an den Server gesendet und erscheinen daher nicht im Log
 - In der Log-Ansicht steht unter der IP eine kurze Client-Kennung aus dem User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO-Bots, curl, Python usw.); bei unbekannten Agents wird der Anfang des User-Agents angezeigt, der vollständige Agent bleibt als Tooltip erhalten
 - GUI-/Bastion-Requests sind standardmäßig ausgeblendet; Haken **Bastion-/GUI-Logs ausblenden** entfernen, um sie anzuzeigen
+- Jede Instanz setzt `worker` (`server.worker_name`, Standard Hostname). Die Log-Tabelle hat eine Spalte **Worker**.
+- Auf dem Master werden die eigenen Logs direkt nach `logs/aggregated` geschrieben; Worker senden ihre JSONL-Zeilen per rsyslog an **5140/tcp**. Datei-Ansicht, Historie und Statistik auf dem Master enthalten daher alle Worker. Ein Worker ohne gemeinsamen Speicher sieht nur seine lokalen Logs.
+- Die Live-Konsole zeigt immer nur die Requests der Instanz, auf der sie geöffnet wird; die persistierte Historie auf dem Master ist vollständig.
+- `logging.aggregate_dir` steuert den Aggregat-Pfad (nur Master).
 
 ### Logs
 
@@ -96,7 +102,7 @@ Technisch: `GET /api/v1/logs/stream` als NDJSON-Stream, nur mit gültigem Supera
 
 ## Audit-Log
 
-Das Audit-Log liegt in PostgreSQL (`audit_logs`) und wird in der GUI unter **Audit** angezeigt.
+Das Audit-Log liegt in PostgreSQL (`audit_logs`) und wird in der GUI unter **Audit** angezeigt. Die Spalte `worker` kennzeichnet die Instanz, die die Änderung ausgeführt hat.
 
 Erfasst werden:
 

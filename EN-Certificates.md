@@ -64,16 +64,19 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 
 - **CSR:** download the stored CSR; a new CSR replaces it. Leave empty = unchanged.
 
-## File storage
+## Storage
 
-- Manual certificates live under `/var/lib/bastion/certs/manual/<uuid>/`:
-  - `cert.pem`
-  - `key.pem`
-  - `meta.json`
-  - `csr.pem` (optional, manual certificates only)
-- Permissions: directory `0750`, `key.pem` `0600`, `cert.pem` `0644`, `meta.json` `0640`, `csr.pem` `0644`.
-- Existing manual PEMs in PostgreSQL are migrated there on startup; the PEM columns are cleared only after a successful write.
-- Let's Encrypt certificates remain in the DB and in certmagic's ACME directory `/var/lib/bastion/certs/acme`.
+- Manual and self-signed certificates live **entirely in PostgreSQL**
+  (`certificates`): `cert_pem`, `key_pem`, optionally `csr_pem`. Metadata
+  (`issuer`, `not_before`, `not_after`, `source`) are columns.
+- New certificates no longer use `certs/manual/<uuid>/`. On the first start of
+  1.3.1, existing files are imported into the database once and the
+  directories are removed.
+- Let's Encrypt certificates are stored in the database as well; certmagic's
+  ACME storage stays at `/var/lib/bastion/certs/acme` and is only needed on
+  the master.
+- Benefit: every worker can serve every certificate without a shared
+  filesystem.
 
 ## Expiry notifications
 
@@ -85,7 +88,7 @@ Bastion can warn about expiring certificates by email. Configure it under **Sett
 - The check runs at startup and every **6 hours**; exactly one mail is sent per certificate and expiry date (deduplicated in `certificate_notices`).
 - Self-signed certificates are excluded by default.
 - **Send test** and **Check now** are available in the superadmin section.
-- SMTP credentials live in `/var/lib/bastion/settings.json` (mode `0600`); the API never returns the password.
+- SMTP credentials live in the `system_settings` table (JSON); the API never returns the password.
 
 ## Admin certificate
 

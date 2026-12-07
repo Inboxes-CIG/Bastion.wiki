@@ -19,7 +19,8 @@ Bastion writes two formats:
 
 | File | Format |
 |---|---|
-| `/var/lib/bastion/logs/access-YYYY-MM-DD.jsonl` | one JSON object per request |
+| `/var/lib/bastion/logs/access-YYYY-MM-DD.jsonl` | local file of each instance (one JSON object per request) |
+| `/var/lib/bastion/logs/aggregated/access-YYYY-MM-DD.jsonl` | master: all workers merged (rsyslog) |
 | `/var/lib/bastion/logs/access.log` | combined log format (nginx-style) |
 
 JSONL fields:
@@ -42,7 +43,8 @@ JSONL fields:
   "user_agent": "…",
   "referer": "…",
   "proto": "HTTP/2.0",
-  "admin": false
+  "admin": false,
+  "worker": "tft"
 }
 ```
 
@@ -58,6 +60,10 @@ JSONL fields:
 - `path` contains the full path **including the query string** (`/search?q=…&page=2`); fragments (`#…`) are never sent to the server and therefore do not appear in the log
 - The log view shows a short client label under the IP, derived from the User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO bots, curl, Python, etc.); unknown agents show the beginning of the User-Agent, with the full agent in the tooltip
 - Bastion/GUI requests are hidden by default; remove the **Hide Bastion/GUI logs** check to show them
+- Every instance sets `worker` (`server.worker_name`, default hostname). The log table has a **Worker** column.
+- On the master, its own entries are written directly to `logs/aggregated`; workers send their JSONL lines via rsyslog to **5140/tcp**. File view, history and statistics on the master therefore include all workers. A worker without shared storage only sees its local logs.
+- The live console always shows only requests of the instance where it is opened; the persisted history on the master is complete.
+- `logging.aggregate_dir` controls the aggregate path (master only).
 
 ### Logs
 
@@ -96,7 +102,7 @@ Technically: `GET /api/v1/logs/stream` as an NDJSON stream, superadmin token req
 
 ## Audit log
 
-The audit log lives in PostgreSQL (`audit_logs`) and is shown under **Audit** in the GUI.
+The audit log lives in PostgreSQL (`audit_logs`) and is shown under **Audit** in the GUI. The `worker` column identifies the instance that performed the change.
 
 Recorded:
 

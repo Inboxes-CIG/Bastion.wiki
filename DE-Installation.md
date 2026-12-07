@@ -35,8 +35,32 @@ curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | s
 | `--hostname <fqdn>` | Admin-Hostname (GUI + selbstsigniertes Zertifikat). Wird sonst interaktiv abgefragt; ohne Terminal wird `hostname -f` verwendet. |
 | `--admin-email <email>` | E-Mail des ersten Superadmins. Wird sonst interaktiv abgefragt; Default ist `admin@<hostname>` bzw. `admin@bastion.local`. |
 | `--admin-password <pass>` | Optionales Passwort. Leer/nicht gesetzt → das Passwort wird generiert und im Journal ausgegeben. Ein hier/manuell gesetztes Passwort wird **nicht** geloggt. |
+| `--worker` | Installiert diese Instanz als Worker: kein lokales PostgreSQL, gemeinsame Master-Datenbank. |
+| `--db-url <url>` | PostgreSQL-URL des Masters (Worker-Modus), z. B. `postgres://waf:PASSWORT@10.0.0.10:5432/waf?sslmode=disable`. |
+| `--master <host>` | Master-Host für die Access-Log-Weiterleitung (rsyslog, TCP 5140). Ohne Angabe aus `--db-url` abgeleitet. |
+| `--jwt-secret <secret>` | Gemeinsames `JWT_SECRET` des Masters (Worker-Modus). |
+| `--session-secret <secret>` | Gemeinsames `SESSION_SECRET` des Masters (Worker-Modus). |
+| `--secrets-file <pfad>` | Liest `JWT_SECRET`/`SESSION_SECRET` aus der Datei (z. B. kopiertes `/etc/bastion/.secrets.env`). |
 
 Die Optionen können auch als `BASTION_HOSTNAME`, `BASTION_ADMIN_EMAIL` und `BASTION_ADMIN_PASSWORD` gesetzt werden.
+
+### Worker-Installation (mehrere Instanzen, eine Datenbank)
+
+Ein Worker nutzt die PostgreSQL-Datenbank und die Secrets des Masters. Auf dem Worker wird **kein** lokales PostgreSQL installiert. Voraussetzungen:
+
+- Der Master nimmt PostgreSQL-Verbindungen aus dem Worker-Netz an (`listen_addresses`, `pg_hba.conf`, Firewall **5432/tcp**).
+- Der Master nimmt Access-Logs auf **5140/tcp** an (nur Worker-Netz freigeben).
+- `JWT_SECRET` und `SESSION_SECRET` müssen mit dem Master übereinstimmen, sonst gelten Logins nur auf einer Instanz. Kopiere `/etc/bastion/.secrets.env` vom Master und übergib sie mit `--secrets-file`.
+
+```sh
+sudo ./install.sh --worker \
+  --hostname worker1.example.com \
+  --db-url 'postgres://waf:PASSWORT@10.0.0.10:5432/waf?sslmode=disable' \
+  --master 10.0.0.10 \
+  --secrets-file /root/.secrets.env
+```
+
+Ohne `--db-url`/`--master` fragt der Installer interaktiv. Die GUI ist auf jedem Worker unter der jeweiligen Adresse erreichbar; alle Worker lesen und schreiben dieselbe Datenbank. Let's-Encrypt-Ausstellung und -Erneuerung laufen nur auf dem Master (`server.master: true`).
 
 ## Manuelle Installation
 
@@ -61,6 +85,9 @@ sudo ./install.sh
 - Fragt **alle Eingaben am Anfang** ab (Hostname, Admin-E-Mail, Passwort – bevor Pakete installiert werden) und legt den Superadmin beim ersten Start an
 - Entfernt `/etc/bastion/initial-admin` nach dem ersten Start, damit kein Klartext-Passwort liegen bleibt
 - Macht `/etc/crowdsec/config.yaml` und `local_api_credentials.yaml` für den Dienstbenutzer `bastion` lesbar (`640 root:bastion`), damit Alerts und Ban-Verwaltung funktionieren
+- Konfiguriert rsyslog: Der Master empfängt Access-Logs auf **5140/tcp** und schreibt sie nach `/var/lib/bastion/logs/aggregated/`; Worker leiten ihre lokalen Logs dorthin weiter (AppArmor-Regel für rsyslog wird gesetzt)
+- Legt auf dem Master `/var/lib/bastion/backups` und den Cronjob `/etc/cron.d/bastion-backup` an (alle 10 Minuten `bastion backup tick`; Uhrzeit und Aufbewahrung kommen aus der GUI)
+- Im Worker-Modus: keine lokale PostgreSQL, kein Backup-Cron; DB-Zugang und Secrets werden abgefragt
 - Stoppt einen laufenden Bastion-Dienst kurz vor dem Binary-Austausch und startet ihn anschließend automatisch wieder
 - Gibt am Ende eine **Zusammenfassung** aus (Admin, URLs, Dienststatus, Pfade)
 - Bei einer bestehenden Installation (`/etc/bastion/config.yaml` vorhanden) werden **keine Fragen** gestellt; Konfiguration und Admin bleiben unverändert
@@ -84,6 +111,8 @@ journalctl -u bastion | grep -A4 'INITIAL SUPERADMIN'
 ## Upgrade
 
 Der Installer ist idempotent: Er ersetzt das Binary und behält Konfiguration, Daten und Datenbank. Ein laufender Dienst wird während des Austauschs kurz gestoppt und danach automatisch wieder gestartet.
+
+> Ab 1.3.1 den Installer einmal ausführen, damit rsyslog-Aggregation und der tägliche Backup-Cronjob eingerichtet werden. Bestehende Konfigurationen bleiben unverändert; die neuen Felder (`server.master`, `server.worker_name`, `logging.aggregate_dir`) greifen über ihre Standardwerte.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | sudo bash
@@ -132,6 +161,8 @@ sudo rm -f /etc/crowdsec/parsers/s02-enrich/bastion-good-actors.yaml
 | 443/tcp, 443/udp | öffentlich (HTTPS + HTTP/3) |
 | 8080/tcp | bindet standardmäßig an `127.0.0.1` (API) und ist damit **nicht** erreichbar; nur bei gesetztem `server.api_addr: ":8080"` öffentlich |
 | 8081/tcp | nur localhost (CrowdSec LAPI) |
+| 5140/tcp | nur Worker-Netz (rsyslog-Aggregation auf dem Master) |
+| 5432/tcp | nur Worker-Netz (PostgreSQL auf dem Master, falls Worker genutzt werden) |
 
 Beispiel mit ufw:
 

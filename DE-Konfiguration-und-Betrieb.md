@@ -18,6 +18,8 @@ server:
   cors_origins: []           # CORS nur für diese Origins zulassen (Standard: keine)
   http3: true
   trusted_proxies: []        # IPs/CIDRs vertrauenswürdiger L7-Proxies; Loopback ist immer vertraut
+  worker_name: ""           # leer = Hostname; Anzeigename in Worker-Liste und Logs
+  master: true               # false auf Workern: kein Let's Encrypt, kein Backup-Cron
 
 database:
   url: "postgres://waf:PASSWORT@localhost:5432/waf?sslmode=disable"
@@ -40,6 +42,7 @@ crowdsec:
 
 logging:
   dir: "/var/lib/bastion/logs"
+  aggregate_dir: "/var/lib/bastion/logs/aggregated"  # nur Master; existiert der Ordner, wird er zum Schreiben/Lesen genutzt
   max_memory: 10000
   retention_days: 30
 
@@ -68,6 +71,11 @@ security:
 - **`server.admin_hosts`**: Ist die Liste leer, gilt `localhost`; **jede IP-Adresse** gilt zusätzlich automatisch als Admin-Host.
 - **`server.cors_origins`**: Leere Liste = keine Cross-Origin-Requests erlaubt; die GUI ist same-origin.
 - **`server.trusted_proxies`**: Nur wenn der direkte Peer hier (oder Loopback) liegt, werden `X-Forwarded-For`/`X-Real-IP` ausgewertet. Dabei gewinnt der rechteste nicht vertrauenswürdige Hop. Bei Direktbetrieb leer lassen, sonst kann jeder Client seine IP fälschen.
+- **`server.master`**: Standard `true`. Auf Workern `false`; dann werden Let's-Encrypt-Ausstellung/-Erneuerung und der Backup-Cron nicht ausgeführt. GUI und alle übrigen Funktionen bleiben verfügbar.
+- **`server.worker_name`**: Anzeigename der Instanz (Standard: Hostname). Erscheint in der Worker-Liste und im Feld `worker` der Access-/Audit-Logs.
+- **`logging.aggregate_dir`**: Auf dem Master vorhanden; dort sammelt rsyslog die Access-Logs aller Worker. Fehlt der Ordner (Worker), liest die Instanz ihre lokalen Logs.
+- **Globale Einstellungen** (SMTP, Bad Behavior, Backup) liegen in der Tabelle `system_settings`; `/var/lib/bastion/settings.json` wird beim ersten Start einmalig importiert und danach gelöscht.
+- **Worker** registrieren sich in `workers` und senden alle 30 s einen Heartbeat; nach 2 Minuten ohne Heartbeat gelten sie als offline. Wiederkehrende Hintergrundjobs (Zertifikat-Benachrichtigungen, Blocklist-Refresh, LE-Erneuerung auf dem Master) werden über `worker_locks` koordiniert.
 - **`cache.json`** (`/var/lib/bastion/cache.json`) überschreibt die Cache-Werte aus `config.yaml`, sobald du sie in der GUI änderst.
 - **`auth.jwt_secret`** signiert alle Tokens; **`auth.session_secret`** verschlüsselt MFA-Secrets. Eine Änderung von `jwt_secret` meldet alle Benutzer ab; eine Änderung von `session_secret` macht neu angelegte MFA-Secrets unlesbar (ältere, mit `jwt_secret` verschlüsselte Secrets bleiben lesbar).
 - **Secrets** werden vom Installer auch in `/etc/bastion/.secrets.env` abgelegt (0600).
@@ -105,29 +113,57 @@ curl -s http://127.0.0.1:8080/healthz
 curl -sk https://<admin-host>/healthz
 ```
 
-## Backup
+## Backup & Restore
 
-Sichere:
+Der Installer richtet auf dem **Master** einen Cronjob ein, der alle 10 Minuten
+`bastion backup tick` ausführt. Der Job liest Uhrzeit und Aufbewahrung aus der
+Datenbank (GUI: **Settings → Backup & Worker**) und legt einmal pro Tag ein
+Archiv unter `/var/lib/bastion/backups/` ab:
 
-1. PostgreSQL-Datenbank `waf`
+```
+bastion-backup-YYYY-MM-DD-HHMM.tar.gz
+```
+
+Inhalt:
+
+1. `db.sql` – vollständiger PostgreSQL-Dump (inkl. Zertifikaten, Benutzern, Sites, Einstellungen, Worker-Status)
 2. `/etc/bastion` (Config + Secrets)
-3. `/var/lib/bastion/certs` (Zertifikate + ACME)
-4. Optional: `/var/lib/bastion/geoip` und `/var/lib/bastion/logs`
+3. `/var/lib/bastion/certs` (ACME-Speicher; manuelle Zertifikate liegen in der DB)
+4. `/var/lib/bastion/blocklists`
+5. `good-actors.yaml` und `cache.json`, falls vorhanden
+
+Nicht enthalten: GeoIP-Datenbank (wird neu geladen) und Access-Logs
+(`/var/lib/bastion/logs`).
+
+```sh
+sudo /opt/bastion/bin/bastion backup list
+sudo /opt/bastion/bin/bastion backup now
+sudo /opt/bastion/bin/bastion backup tick     # wird vom Cronjob aufgerufen
+sudo /opt/bastion/bin/bastion backup restore /var/lib/bastion/backups/bastion-backup-2026-12-07-0300.tar.gz --yes
+```
+
+`restore` stoppt den Dienst, spielt Datenbank und Dateien zurück und startet ihn
+wieder. Es muss als **root** laufen. Auf Workern wird kein Backup erzeugt; die
+GUI bietet „Jetzt sichern“ nur auf dem Master an. Ältere Archive werden nach
+`keep_days` (Standard 14, GUI) gelöscht.
+
+### Manuell (Fallback)
 
 ```sh
 sudo -u postgres pg_dump -Fc waf > /root/bastion-db-$(date +%F).dump
 sudo tar -czf /root/bastion-files-$(date +%F).tar.gz /etc/bastion /var/lib/bastion/certs
 ```
 
-Restore:
+## Mehrere Worker
 
-```sh
-sudo systemctl stop bastion
-sudo -u postgres pg_restore -d waf --clean --if-exists /root/bastion-db-YYYY-MM-DD.dump
-sudo tar -xzf /root/bastion-files-YYYY-MM-DD.tar.gz -C /
-sudo chown -R bastion:bastion /var/lib/bastion
-sudo systemctl start bastion
-```
+- Einzelinstanz ist der Normalfall; weitere Worker sind optional.
+- Jede Instanz darf zunächst alles. Die Datenbank entscheidet über `worker_locks`, wer wiederkehrende Jobs ausführt.
+- Zertifikate (auch manuelle und selbstsignierte) liegen vollständig in PostgreSQL und werden von jedem Worker alle 60 Sekunden neu geladen. Auf dem Master ausgestellte Zertifikate stehen damit nach spätestens einer Minute auf allen Workern bereit. Let's-Encrypt-Ausstellung/-Erneuerung bleibt auf dem Master.
+- Access-Logs: Der Master schreibt seine eigenen Requests direkt nach `logs/aggregated`; Worker leiten ihre lokalen JSONL-Zeilen per rsyslog an **5140/tcp** des Masters. Historie und Statistik auf dem Master enthalten alle Worker (Feld `worker`). Ein Worker ohne gemeinsamen Speicher sieht nur seine lokalen Logs; die Live-Konsole ist pro Instanz.
+- Einstellungsänderungen werden von allen Workern alle 30 Sekunden aus der Datenbank nachgeladen.
+- Worker-Liste: **Settings → Backup & Worker** (online/offline, letzter Heartbeat).
+- `server.master: false` auf Workern; `server.worker_name` setzt den Anzeigenamen.
+- Alle Worker brauchen dieselben `auth.jwt_secret` und `auth.session_secret`.
 
 ## Upgrade
 
@@ -136,6 +172,8 @@ curl -fsSL https://raw.githubusercontent.com/Inboxes-CIG/Bastion/main/get.sh | s
 ```
 
 oder manuell das neue Binary nach `/opt/bastion/bin/bastion` kopieren und `systemctl restart bastion`.
+
+> Für 1.3.1 den Installer einmal ausführen, damit rsyslog-Aggregation und der tägliche Backup-Cronjob eingerichtet werden. Die bestehende `config.yaml` bleibt erhalten.
 
 Die Datenbank wird beim Start automatisch migriert (`AutoMigrate`).
 
