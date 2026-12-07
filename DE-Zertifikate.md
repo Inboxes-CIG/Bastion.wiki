@@ -27,6 +27,7 @@ Ablauf in der GUI: **Site → TLS & Zertifikat → Ausstellen**. Die Seite **Cer
 - **Wildcards** (`*.example.com`) sind über HTTP-01 **nicht** möglich – dafür ist DNS-01 nötig. Nutze in diesem Fall den manuellen Upload.
 - Erneuerung: Beim Start und danach alle **12 Stunden** prüft Bastion Zertifikate, die in **30 Tagen** ablaufen, und erneuert sie automatisch.
 - ACME-Storage: `/var/lib/bastion/certs/acme`
+- **Mehrere Worker:** Ausstellung und Erneuerung laufen nur auf dem Master (`server.master: true`). Die HTTP-01-Validierung muss daher den Master erreichen (DNS/Load-Balancer entsprechend konfigurieren); die ausgestellten Zertifikate liegen in der Datenbank und werden von allen Workern innerhalb von 60 Sekunden geladen.
 
 ## Selbstsignierte Zertifikate
 

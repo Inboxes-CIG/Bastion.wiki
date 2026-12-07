@@ -27,6 +27,7 @@ In the GUI: **Site → TLS & certificate → Issue**. The **Certificates** page 
 - **Wildcards** (`*.example.com`) are **not** possible via HTTP-01; use manual upload instead.
 - Renewal: on startup and every **12 hours**, certificates expiring within **30 days** are renewed.
 - ACME storage: `/var/lib/bastion/certs/acme`
+- **Multiple workers:** issuance and renewal run on the master only (`server.master: true`). HTTP-01 validation must therefore reach the master (configure DNS/load balancing accordingly); issued certificates are stored in the database and loaded by every worker within 60 seconds.
 
 ## Self-signed certificates
 
