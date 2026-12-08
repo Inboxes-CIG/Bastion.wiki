@@ -59,11 +59,12 @@ JSONL fields:
 - Custom filter matches are logged as `filter:<name>`
 - `path` contains the full path **including the query string** (`/search?q=…&page=2`); fragments (`#…`) are never sent to the server and therefore do not appear in the log
 - The log view shows a short client label under the IP, derived from the User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO bots, curl, Python, etc.); unknown agents show the beginning of the User-Agent, with the full agent in the tooltip
-- Bastion/GUI requests are hidden by default; remove the **Hide Bastion/GUI logs** check to show them
+- Bastion/GUI requests are hidden by default. Select the **(admin - GUI)** site filter to show them.
 - Every instance sets `worker` (`server.worker_name`, default hostname). The log table has a **Worker** column.
 - On the master, its own entries are written directly to `logs/aggregated`; workers send their JSONL lines via rsyslog to **5140/tcp**. File view, history and statistics on the master therefore include all workers. A worker without shared storage only sees its local logs.
 - On the master a tailer feeds the aggregate file into the live buffer: the live console and the default log view also show requests from all workers (short delay from rsyslog/file tailing). On a worker the live console only shows that worker's local requests.
 - `logging.aggregate_dir` controls the aggregate path (master only).
+- The table is compact: time + worker, host/site, client IP + agent, method + path, status + block reason, and duration at the end.
 
 ### Logs
 
@@ -77,7 +78,8 @@ For aggregated per-site analysis (requests, blocks, block reasons, ranges 24h/7d
 - Block reason (substring, e.g. `crowdsec`, `geoip`, `ratelimit`)
 - Search across path, client IP, host
 - Daily file selector (for the full history; the live view is the RAM buffer)
-- Hide admin requests
+- Worker filter (only entries from one worker)
+- Site filter **(admin - GUI)** shows the admin/GUI entries that are hidden by default
 - Page size 50/100/200/500; first/previous/next/last and total count
 
 The live view auto-refreshes only on page 1; in file mode and on later pages refresh manually with **Refresh**.

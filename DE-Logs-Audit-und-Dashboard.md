@@ -59,11 +59,12 @@ JSONL-Felder:
 - Benutzerdefinierte Filter stehen als `filter:<Name>` im Log
 - Das Feld `path` enthält den vollständigen Pfad **inklusive Query-String** (`/suche?q=…&page=2`); Fragmente (`#…`) werden nie an den Server gesendet und erscheinen daher nicht im Log
 - In der Log-Ansicht steht unter der IP eine kurze Client-Kennung aus dem User-Agent (Chrome, Firefox, Safari, Edge, Googlebot, Bingbot, Meta, SEO-Bots, curl, Python usw.); bei unbekannten Agents wird der Anfang des User-Agents angezeigt, der vollständige Agent bleibt als Tooltip erhalten
-- GUI-/Bastion-Requests sind standardmäßig ausgeblendet; Haken **Bastion-/GUI-Logs ausblenden** entfernen, um sie anzuzeigen
+- GUI-/Bastion-Requests sind standardmäßig ausgeblendet. Im Site-Filter **(admin - GUI)** auswählen, um sie anzuzeigen.
 - Jede Instanz setzt `worker` (`server.worker_name`, Standard Hostname). Die Log-Tabelle hat eine Spalte **Worker**.
 - Auf dem Master werden die eigenen Logs direkt nach `logs/aggregated` geschrieben; Worker senden ihre JSONL-Zeilen per rsyslog an **5140/tcp**. Datei-Ansicht, Historie und Statistik auf dem Master enthalten daher alle Worker. Ein Worker ohne gemeinsamen Speicher sieht nur seine lokalen Logs.
 - Auf dem Master speist ein Tailer die Aggregat-Datei in den Live-Puffer: Live-Konsole und Standard-Logansicht zeigen auch die Requests aller Worker (kurze Verzögerung durch rsyslog/Datei-Tail). Auf einem Worker zeigt die Live-Konsole nur dessen lokale Requests.
 - `logging.aggregate_dir` steuert den Aggregat-Pfad (nur Master).
+- Die Tabelle ist kompakt: Zeit mit Worker, Host/Site, Client-IP mit Agent, Methode mit Pfad, Status mit Blockgrund und Dauer am Ende.
 
 ### Logs
 
@@ -77,7 +78,8 @@ Für aggregierte Auswertungen je Site (Zugriffe, Blocks, Blockgründe, Zeitraum 
 - Blockgrund (Teilstring, z. B. `crowdsec`, `geoip`, `ratelimit`)
 - Suche über Pfad, Client-IP, Host
 - Tagesdatei auswählen (für die komplette Historie; die Live-Ansicht ist der RAM-Puffer)
-- Admin-Requests ausblenden
+- Worker-Filter (nur Einträge eines Workers)
+- Site-Filter **(admin - GUI)** zeigt die standardmäßig ausgeblendeten Admin-/GUI-Einträge
 - Pro Seite 50/100/200/500; Erste/Zurück/Weiter/Letzte und Gesamtzahl
 
 Die Live-Ansicht aktualisiert sich automatisch nur auf Seite 1; in der Datei-Ansicht und auf weiteren Seiten wird manuell mit **Refresh** aktualisiert.
