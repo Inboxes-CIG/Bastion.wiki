@@ -14,6 +14,8 @@ server:
   http_addr: ":80"
   https_addr: ":443"
   api_addr: "127.0.0.1:8080"  # API bind; default is loopback-only (empty = 127.0.0.1:8080)
+  api_internal_addr: ""      # master only: second API listener for workers, e.g. "10.0.0.10:8080"
+  master_api: ""             # worker only: internal master API for aggregated logs
   admin_hosts: []            # e.g. ["bastion.example.com"]; empty = localhost (IPs are always admin hosts)
   cors_origins: []           # allow CORS only for these origins (default: none)
   http3: true
@@ -68,6 +70,8 @@ security:
 ### Notes
 
 - **`server.api_addr`** binds the API to `127.0.0.1:8080` by default – unreachable from outside. The GUI uses `/api/` through the admin host on 443.
+- **`server.api_internal_addr`** (master only) opens a second API listener for workers, e.g. `10.0.0.10:8080`. It uses the same token/API-key authentication and should be restricted to the worker IPs by the firewall.
+- **`server.master_api`** (worker only) is the base URL of that internal listener, e.g. `http://10.0.0.10:8080`. The worker proxies `/logs`, `/logs/files`, `/logs/workers` and `/logs/stream` to the master and shows its aggregated logs.
 - **`server.admin_hosts`**: if empty, `localhost` applies; **every IP address** is also an admin host automatically.
 - **`server.cors_origins`**: an empty list allows no cross-origin requests; the GUI is same-origin.
 - **`server.trusted_proxies`**: only when the direct peer is listed here (or is loopback) are `X-Forwarded-For`/`X-Real-IP` evaluated; the right-most untrusted hop wins. Leave empty for direct deployments, otherwise any client can spoof its IP.

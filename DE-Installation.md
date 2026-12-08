@@ -50,6 +50,7 @@ Ein Worker nutzt die PostgreSQL-Datenbank und die Secrets des Masters. Auf dem W
 
 - Der Master nimmt PostgreSQL-Verbindungen aus dem Worker-Netz an (`listen_addresses`, `pg_hba.conf`, Firewall **5432/tcp**).
 - Der Master nimmt Access-Logs auf **5140/tcp** an (nur Worker-Netz freigeben).
+- Optional für aggregierte Logs in der Worker-GUI: Der Master bietet die interne API auf **8080/tcp** an (`server.api_internal_addr`, nur Worker-Netz freigeben).
 - `JWT_SECRET` und `SESSION_SECRET` müssen mit dem Master übereinstimmen, sonst gelten Logins nur auf einer Instanz. Kopiere `/etc/bastion/.secrets.env` vom Master und übergib sie mit `--secrets-file`.
 
 ```sh
@@ -62,6 +63,8 @@ sudo ./install.sh --worker \
 
 Ohne `--db-url`/`--master` fragt der Installer interaktiv. Die GUI ist auf jedem Worker unter der jeweiligen Adresse erreichbar; alle Worker lesen und schreiben dieselbe Datenbank. Jeder Worker kann Let's-Encrypt-Zertifikate ausstellen und erneuern; ACME-Konto und Challenge-Tokens liegen in der gemeinsamen Datenbank.
 
+Damit die Worker-GUI die auf dem Master gesammelten Logs anzeigt, auf dem Master `server.api_internal_addr` setzen (z. B. `"10.0.0.10:8080"`), Port 8080 nur für die Worker-IPs freigeben und auf dem Worker `server.master_api: "http://10.0.0.10:8080"` eintragen.
+
 ### Bestehende Instanz zum Worker umstellen
 
 Bei einer vorhandenen `config.yaml` behält der Installer die Konfiguration bei. Für die Umstellung eines bisherigen Masters:
@@ -72,7 +75,7 @@ Bei einer vorhandenen `config.yaml` behält der Installer die Konfiguration bei.
 4. Den bisherigen Aggregat-Ordner (`/var/lib/bastion/logs/aggregated`) und alte lokale Access-Logs aus dem `imfile`-Pfad verschieben, damit keine Historie erneut an den Master gesendet wird.
 5. Den Installer mit `--worker`, `--db-url`, `--master` und `--secrets-file` ausführen.
 6. Lokales PostgreSQL deaktivieren (`systemctl disable --now postgresql`) und die `postgresql.service`-Abhängigkeit aus der systemd-Unit entfernen (der aktuelle Installer erledigt das im Worker-Modus).
-7. Auf dem Master Port **5432/tcp** und **5140/tcp** nur für die Worker-IP freigeben.
+7. Auf dem Master Port **5432/tcp** und **5140/tcp** nur für die Worker-IP freigeben; für aggregierte Logs zusätzlich **8080/tcp** (`server.api_internal_addr`) nur für die Worker-IP.
 
 
 ## Manuelle Installation
@@ -173,6 +176,7 @@ sudo rm -f /etc/crowdsec/parsers/s02-enrich/bastion-good-actors.yaml
 | 80/tcp | öffentlich (ACME + Redirect) |
 | 443/tcp, 443/udp | öffentlich (HTTPS + HTTP/3) |
 | 8080/tcp | bindet standardmäßig an `127.0.0.1` (API) und ist damit **nicht** erreichbar; nur bei gesetztem `server.api_addr: ":8080"` öffentlich |
+| 8080/tcp (intern) | optionaler interner API-Listener für Worker (`server.api_internal_addr`); nur für das Worker-Netz freigeben |
 | 8081/tcp | nur localhost (CrowdSec LAPI) |
 | 5140/tcp | nur Worker-Netz (rsyslog-Aggregation auf dem Master) |
 | 5432/tcp | nur Worker-Netz (PostgreSQL auf dem Master, falls Worker genutzt werden) |

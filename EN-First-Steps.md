@@ -28,6 +28,8 @@ dig +short app.example.com
 
 Accept the self-signed certificate warning once. Then sign in with `admin@bastion.local` and the password from the journal.
 
+- **Appearance:** the sun/moon switch in the top right toggles light and dark. Under **Settings → Language & interface → Default theme** you can choose `System (automatic)`, `Light` or `Dark` as the default for this browser.
+
 **Do this immediately:**
 
 1. Change the password (Users → your user).

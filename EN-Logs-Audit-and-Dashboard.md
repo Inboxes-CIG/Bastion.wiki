@@ -62,8 +62,9 @@ JSONL fields:
 - Bastion/GUI requests are hidden by default. Select the **(admin - GUI)** site filter to show them.
 - Every instance sets `worker` (`server.worker_name`, default hostname). The log table has a **Worker** column.
 - On the master, its own entries are written directly to `logs/aggregated`; workers send their JSONL lines via rsyslog to **5140/tcp**. File view, history and statistics on the master therefore include all workers. A worker without shared storage only sees its local logs.
-- On the master a tailer feeds the aggregate file into the live buffer: the live console and the default log view also show requests from all workers (short delay from rsyslog/file tailing). On a worker the live console only shows that worker's local requests.
+- On the master a tailer feeds the aggregate file into the live buffer: the live console and the default log view also show requests from all workers (short delay from rsyslog/file tailing). On a worker the live console shows requests from all workers when `server.master_api` is set; without it, only the local requests.
 - `logging.aggregate_dir` controls the aggregate path (master only).
+- When `server.master_api` is set on a worker, the GUI reads the master's log API: table, file list, worker filter and live console show the aggregated logs. The master's internal listener (`server.api_internal_addr`) uses the same login and belongs behind the firewall (worker IPs only).
 - The table is compact: time + worker, host/site, client IP + agent, method + path, status + block reason, and duration at the end.
 
 ### Logs

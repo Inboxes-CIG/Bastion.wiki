@@ -14,6 +14,8 @@ server:
   http_addr: ":80"
   https_addr: ":443"
   api_addr: "127.0.0.1:8080"  # API-Bind; Standard ist Loopback-only (leer = 127.0.0.1:8080)
+  api_internal_addr: ""      # nur Master: zweiter API-Listener für Worker, z. B. "10.0.0.10:8080"
+  master_api: ""             # nur Worker: interne Master-API für aggregierte Logs
   admin_hosts: []            # z. B. ["bastion.example.com"]; leer = localhost (IPs sind immer Admin-Hosts)
   cors_origins: []           # CORS nur für diese Origins zulassen (Standard: keine)
   http3: true
@@ -68,6 +70,8 @@ security:
 ### Hinweise
 
 - **`server.api_addr`** bindet die API standardmäßig an `127.0.0.1:8080` – von außen nicht erreichbar. Die GUI nutzt `/api/` über den Admin-Host auf 443.
+- **`server.api_internal_addr`** (nur Master) öffnet einen zweiten API-Listener für Worker, z. B. `10.0.0.10:8080`. Er nutzt dieselbe Token-/API-Key-Authentifizierung und sollte per Firewall auf die Worker-IPs beschränkt werden.
+- **`server.master_api`** (nur Worker) ist die Basis-URL dieses internen Listeners, z. B. `http://10.0.0.10:8080`. Der Worker leitet `/logs`, `/logs/files`, `/logs/workers` und `/logs/stream` an den Master weiter und zeigt dessen aggregierte Logs.
 - **`server.admin_hosts`**: Ist die Liste leer, gilt `localhost`; **jede IP-Adresse** gilt zusätzlich automatisch als Admin-Host.
 - **`server.cors_origins`**: Leere Liste = keine Cross-Origin-Requests erlaubt; die GUI ist same-origin.
 - **`server.trusted_proxies`**: Nur wenn der direkte Peer hier (oder Loopback) liegt, werden `X-Forwarded-For`/`X-Real-IP` ausgewertet. Dabei gewinnt der rechteste nicht vertrauenswürdige Hop. Bei Direktbetrieb leer lassen, sonst kann jeder Client seine IP fälschen.

@@ -28,6 +28,8 @@ dig +short app.example.com
 
 Beim selbstsignierten Zertifikat muss die Browser-Warnung einmal akzeptiert werden. Danach mit `admin@bastion.local` und dem Passwort aus dem Journal anmelden.
 
+- **Darstellung:** Oben rechts wechselt der Sonne/Mond-Schalter zwischen Hell und Dunkel. Unter **Settings → Sprache & Oberfläche → Standard-Theme** lässt sich `System (automatisch)`, `Hell` oder `Dunkel` als Standard für diesen Browser wählen.
+
 **Sofort erledigen:**
 
 1. Passwort ändern (Users → eigener Benutzer).

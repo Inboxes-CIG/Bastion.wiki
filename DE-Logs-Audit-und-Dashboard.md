@@ -62,8 +62,9 @@ JSONL-Felder:
 - GUI-/Bastion-Requests sind standardmäßig ausgeblendet. Im Site-Filter **(admin - GUI)** auswählen, um sie anzuzeigen.
 - Jede Instanz setzt `worker` (`server.worker_name`, Standard Hostname). Die Log-Tabelle hat eine Spalte **Worker**.
 - Auf dem Master werden die eigenen Logs direkt nach `logs/aggregated` geschrieben; Worker senden ihre JSONL-Zeilen per rsyslog an **5140/tcp**. Datei-Ansicht, Historie und Statistik auf dem Master enthalten daher alle Worker. Ein Worker ohne gemeinsamen Speicher sieht nur seine lokalen Logs.
-- Auf dem Master speist ein Tailer die Aggregat-Datei in den Live-Puffer: Live-Konsole und Standard-Logansicht zeigen auch die Requests aller Worker (kurze Verzögerung durch rsyslog/Datei-Tail). Auf einem Worker zeigt die Live-Konsole nur dessen lokale Requests.
+- Auf dem Master speist ein Tailer die Aggregat-Datei in den Live-Puffer: Live-Konsole und Standard-Logansicht zeigen auch die Requests aller Worker (kurze Verzögerung durch rsyslog/Datei-Tail). Auf einem Worker zeigt die Live-Konsole die Requests aller Worker, wenn `server.master_api` gesetzt ist; ohne diese Option nur die lokalen Requests.
 - `logging.aggregate_dir` steuert den Aggregat-Pfad (nur Master).
+- Ist auf einem Worker `server.master_api` gesetzt, fragt die GUI die Log-API des Masters ab: Tabelle, Dateiliste, Worker-Filter und Live-Konsole zeigen die aggregierten Logs. Der interne Listener des Masters (`server.api_internal_addr`) nutzt dieselbe Anmeldung und gehört hinter die Firewall (nur Worker-IPs).
 - Die Tabelle ist kompakt: Zeit mit Worker, Host/Site, Client-IP mit Agent, Methode mit Pfad, Status mit Blockgrund und Dauer am Ende.
 
 ### Logs
